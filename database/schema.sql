@@ -78,6 +78,7 @@ CREATE TABLE pessoas (
   telefone      VARCHAR(20)  NULL,
   documento     VARCHAR(30)  NULL,
   qr_code_hash  VARCHAR(64)  NULL UNIQUE, -- token do QR Code de identificação
+  ativo         TINYINT(1)   NOT NULL DEFAULT 1, -- 0 = autorização revogada (QR deixa de valer)
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pessoa_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;

@@ -32,3 +32,59 @@ function csrf_check(): void
         exit('Sessão expirada. Volte e tente novamente.');
     }
 }
+
+/** Mensagem de uma vez só (mostrada no layout após o redirect). */
+function flash(string $msg, string $type = 'ok'): void
+{
+    $_SESSION['flash'] = ['msg' => $msg, 'type' => $type];
+}
+
+function flash_pull(): ?array
+{
+    $f = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+/** Campo de texto do POST, aparado e limitado. */
+function input_str(string $key, int $max = 255): string
+{
+    return mb_substr(trim((string) ($_POST[$key] ?? '')), 0, $max);
+}
+
+/** Checkbox do POST como 0/1. */
+function input_bool(string $key): int
+{
+    return empty($_POST[$key]) ? 0 : 1;
+}
+
+function checked(mixed $cond): string
+{
+    return $cond ? 'checked' : '';
+}
+
+function selected(mixed $cond): string
+{
+    return $cond ? 'selected' : '';
+}
+
+function fmt_data(?string $d): string
+{
+    return $d ? date('d/m/Y', strtotime($d)) : '';
+}
+
+/** Mensagem de erro de um campo do formulário. */
+function field_err(array $erros, string $campo): string
+{
+    return isset($erros[$campo]) ? '<div class="field-err">' . e($erros[$campo]) . '</div>' : '';
+}
+
+/** Círculo com a foto (se houver) ou a inicial do nome. */
+function avatar(string $nome, ?string $foto = null, string $sub = 'alunos', string $classe = ''): string
+{
+    $inicial = e(mb_strtoupper(mb_substr($nome, 0, 1)));
+    if ($foto) {
+        return '<span class="avatar ' . $classe . '"><img src="' . e(url("uploads/$sub/" . basename($foto))) . '" alt=""></span>';
+    }
+    return '<span class="avatar ' . $classe . '">' . $inicial . '</span>';
+}

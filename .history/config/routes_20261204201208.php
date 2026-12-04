@@ -1,0 +1,48 @@
+<?php
+// "MÉTODO /caminho" => "Controller@acao"
+// {id} captura números. Tudo que não estiver aqui responde 404.
+return [
+    'GET /'            => 'DashboardController@index',
+    'GET /login'       => 'AuthController@loginForm',
+    'POST /login'      => 'AuthController@login',
+    'POST /logout'     => 'AuthController@logout',
+    'GET /alunos'      => 'AlunoController@index',
+    'GET /alunos/{id}' => 'AlunoController@show',
+
+    // ---- Cadastros (somente admin) ----
+    // Alunos
+    'GET /alunos/novo'                                   => 'AlunoController@create',
+    'POST /alunos'                                       => 'AlunoController@store',
+    'GET /alunos/{id}/editar'                            => 'AlunoController@edit',
+    'POST /alunos/{id}'                                  => 'AlunoController@update',
+    'POST /alunos/{id}/ativo'                            => 'AlunoController@ativo',
+    'POST /alunos/{id}/vinculos'                         => 'AlunoController@vincular',
+    'POST /alunos/{id}/vinculos/{vinculo}'               => 'AlunoController@atualizarVinculo',
+    'POST /alunos/{id}/vinculos/{vinculo}/remover'       => 'AlunoController@removerVinculo',
+    // Turmas
+    'GET /turmas'               => 'TurmaController@index',
+    'GET /turmas/novo'          => 'TurmaController@create',
+    'POST /turmas'              => 'TurmaController@store',
+    'GET /turmas/{id}/editar'   => 'TurmaController@edit',
+    'POST /turmas/{id}'         => 'TurmaController@update',
+    'POST /turmas/{id}/ativo'   => 'TurmaController@ativo',
+    // Pessoas (responsáveis e autorizados) + QR Code
+    'GET /pessoas'              => 'PessoaController@index',
+    'GET /pessoas/novo'         => 'PessoaController@create',
+    'POST /pessoas'             => 'PessoaController@store',
+    'GET /pessoas/{id}'         => 'PessoaController@show',
+    'GET /pessoas/{id}/editar'  => 'PessoaController@edit',
+    'POST /pessoas/{id}'        => 'PessoaController@update',
+    'POST /pessoas/{id}/ativo'  => 'PessoaController@ativo',
+    'POST /pessoas/{id}/qr'     => 'PessoaController@regenerarQr',
+    'GET /pessoas/{id}/cartao'  => 'PessoaController@cartao',
+    // Responsável logado: o próprio QR
+    'GET /meu-qr'               => 'PessoaController@meuQr',
+    // Acessos (professor / responsável)
+    'GET /usuarios'              => 'UsuarioController@index',
+    'GET /usuarios/novo'         => 'UsuarioController@create',
+    'POST /usuarios'             => 'UsuarioController@store',
+    'GET /usuarios/{id}/editar'  => 'UsuarioController@edit',
+    'POST /usuarios/{id}'        => 'UsuarioController@update',
+    'POST /usuarios/{id}/ativo'  => 'UsuarioController@ativo',
+];
