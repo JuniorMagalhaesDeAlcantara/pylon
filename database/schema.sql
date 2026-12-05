@@ -108,13 +108,16 @@ CREATE TABLE movimentacoes (
   aluno_id             INT UNSIGNED NOT NULL,
   pessoa_id            INT UNSIGNED NOT NULL,   -- quem buscou/trouxe
   tipo                 ENUM('entrada','saida') NOT NULL,
+  forcado              TINYINT(1)   NOT NULL DEFAULT 0,  -- 1 = saída sem entrada liberada pelo admin
+  motivo               VARCHAR(255) NULL,
   data_hora            DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   usuario_registro_id  INT UNSIGNED NULL,       -- quem operou o registro (recepção/admin)
   dispositivo          VARCHAR(80)  NULL,
   CONSTRAINT fk_mov_aluno   FOREIGN KEY (aluno_id)  REFERENCES alunos(id),
   CONSTRAINT fk_mov_pessoa  FOREIGN KEY (pessoa_id) REFERENCES pessoas(id),
   CONSTRAINT fk_mov_usuario FOREIGN KEY (usuario_registro_id) REFERENCES usuarios(id),
-  INDEX idx_mov_aluno_data (aluno_id, data_hora)
+  INDEX idx_mov_aluno_data (aluno_id, data_hora),
+  INDEX idx_mov_data (data_hora)
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
@@ -224,7 +227,8 @@ CREATE TABLE notificacoes (
   created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notif_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
   CONSTRAINT fk_notif_aluno   FOREIGN KEY (aluno_id)   REFERENCES alunos(id),
-  INDEX idx_notif_usuario_lida (usuario_id, lida)
+  INDEX idx_notif_usuario_lida (usuario_id, lida),
+  INDEX idx_notif_usuario_data (usuario_id, created_at)
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------

@@ -6,6 +6,10 @@ abstract class Controller
     protected function view(string $view, array $data = [], string $layout = 'main'): void
     {
         $user = Auth::user();
+        // selo do sino do responsável (o layout usa ?? 0 nas telas de erro)
+        $naoLidas = ($user && $user['tipo'] === 'responsavel')
+            ? Notificacao::naoLidas((int) $user['id'], AccessControl::alunosPermitidos($user))
+            : 0;
         extract($data, EXTR_SKIP);
         ob_start();
         require BASE_PATH . "/app/views/$view.php";

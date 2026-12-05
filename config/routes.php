@@ -38,6 +38,21 @@ return [
     'GET /pessoas/{id}/cartao'  => 'PessoaController@cartao',
     // Responsável logado: o próprio QR
     'GET /meu-qr'               => 'PessoaController@meuQr',
+    // ---- Sprint 4 ----
+    // Portaria (somente admin): ler QR -> confirmar -> registrar
+    'GET /portaria'             => 'PortariaController@index',
+    'POST /portaria/ler'        => 'PortariaController@ler',
+    'GET /portaria/confirmar'   => 'PortariaController@confirmar',
+    'POST /portaria/registrar'  => 'PortariaController@registrar',
+    'POST /portaria/forcar'     => 'PortariaController@forcar',
+    // Chamada do dia (admin e professor)
+    'GET /chamada'              => 'ChamadaController@index',
+    // Notificações no app (responsável)
+    'GET /notificacoes'          => 'NotificacaoController@index',
+    'GET /notificacoes/contagem' => 'NotificacaoController@contagem',
+    // Atalho dos cadastros (admin)
+    'GET /cadastros'            => 'DashboardController@cadastros',
+
     // Acessos (professor / responsável)
     'GET /usuarios'              => 'UsuarioController@index',
     'GET /usuarios/novo'         => 'UsuarioController@create',

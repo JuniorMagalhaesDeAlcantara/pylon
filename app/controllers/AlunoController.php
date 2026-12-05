@@ -37,7 +37,13 @@ class AlunoController extends Controller
             Controller::renderError(404);
         }
         $vinculos = $user['tipo'] === 'admin' ? Aluno::vinculos($id) : [];
-        $this->view('alunos/show', ['aluno' => $aluno, 'vinculos' => $vinculos]);
+        $hoje = date('Y-m-d');
+        $this->view('alunos/show', [
+            'aluno'    => $aluno,
+            'vinculos' => $vinculos,
+            'hoje'     => Movimentacao::estadoDoDia([$id], $hoje)[$id],
+            'movs'     => Movimentacao::doDia($id, $hoje),
+        ]);
     }
 
     // ---------- Cadastro (somente admin) ----------

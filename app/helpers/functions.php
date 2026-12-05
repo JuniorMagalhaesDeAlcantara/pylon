@@ -88,3 +88,50 @@ function avatar(string $nome, ?string $foto = null, string $sub = 'alunos', stri
     }
     return '<span class="avatar ' . $classe . '">' . $inicial . '</span>';
 }
+
+// ---------- Sprint 4: portaria, chamada e notificações ----------
+
+function fmt_hora(?string $dt): string
+{
+    return $dt ? date('H:i', strtotime($dt)) : '';
+}
+
+/** "Hoje, 07:42" / "Ontem, 17:35" / "03/12, 17:35" */
+function fmt_quando(string $dt): string
+{
+    $ts = strtotime($dt);
+    $dia = date('Y-m-d', $ts);
+    $rotulo = match (true) {
+        $dia === date('Y-m-d')                       => 'Hoje',
+        $dia === date('Y-m-d', strtotime('-1 day'))  => 'Ontem',
+        default                                      => date('d/m', $ts),
+    };
+    return $rotulo . ', ' . date('H:i', $ts);
+}
+
+function primeiro_nome(string $nome): string
+{
+    return explode(' ', trim($nome))[0];
+}
+
+function estado_badge(string $estado): string
+{
+    return match ($estado) {
+        'presente' => '<span class="badge sage">Na creche</span>',
+        'saiu'     => '<span class="badge">Saiu</span>',
+        default    => '<span class="badge red">Ausente</span>',
+    };
+}
+
+/** Frase curta do estado do aluno. $hoje=false troca "ainda não chegou" por "sem registro". */
+function estado_texto(array $e, bool $hoje = true, bool $interno = true): string
+{
+    // $interno=false (responsável): não expõe falhas de registro da creche.
+    return match ($e['estado']) {
+        'presente' => 'Na creche desde ' . $e['entrada'],
+        'saiu'     => $e['entrada']
+            ? 'Entrou ' . $e['entrada'] . ' · saiu ' . $e['saida']
+            : 'Saiu às ' . $e['saida'] . ($interno ? ' (entrada não registrada)' : ''),
+        default    => $hoje ? 'Ainda não chegou hoje' : 'Sem registro neste dia',
+    };
+}

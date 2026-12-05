@@ -34,4 +34,26 @@
 </div>
 <?php endif; ?>
 
-<div class="card empty">Rotina, ocorrências e movimentações entram aqui nas próximas etapas.</div>
+<div class="card">
+    <div class="vinc-top">
+        <span class="grow"><h3 style="margin:0">Hoje</h3><small><?= e(estado_texto($hoje, true, $user['tipo'] !== 'responsavel')) ?></small></span>
+        <?= estado_badge($hoje['estado']) ?>
+    </div>
+    <?php if ($movs): ?>
+    <div style="margin-top:8px">
+        <?php foreach ($movs as $m): ?>
+        <div class="mv">
+            <span><span class="chip <?= e($m['tipo']) ?>"><?= $m['tipo'] === 'entrada' ? 'Entrada' : 'Saída' ?></span>
+                <?= e(fmt_hora($m['data_hora'])) ?> · <?= e($m['pessoa']) ?>
+                <?php if ($m['forcado'] && $user['tipo'] === 'admin'): ?><span class="badge coral">Forçada</span><?php endif; ?></span>
+            <?php if ($user['tipo'] === 'admin'): ?><small class="mv-op">por <?= e(primeiro_nome((string) $m['operador'])) ?></small><?php endif; ?>
+        </div>
+        <?php if ($user['tipo'] === 'admin' && $m['forcado'] && $m['motivo']): ?>
+        <div class="hint" style="margin:0 0 6px">Motivo: <?= e($m['motivo']) ?></div>
+        <?php endif; ?>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+</div>
+
+<div class="card empty">Rotina e ocorrências entram aqui nas próximas etapas.</div>

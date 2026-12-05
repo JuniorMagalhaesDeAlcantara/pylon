@@ -36,3 +36,18 @@ storage/logs/     Logs (fora do Git)
 Suba o conteúdo para `public_html` (o `.htaccess` da raiz já redireciona para `public/`),
 crie banco + usuário no cPanel **e vincule o usuário ao banco com todos os privilégios**,
 importe o schema, ajuste `.env` com `APP_ENV=production`, e rode o seed (ou crie o admin via PHP uma vez).
+
+## Sprint 4 — portaria, chamada do dia e avisos
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_002_portaria.sql`
+(bancos novos já nascem certos pelo `schema.sql`).
+
+Regras da portaria (`/portaria`, só admin):
+- Toda **entrada e saída exigem a leitura de um QR válido** (câmera, leitor USB ou código colado). Uma leitura vale por 2 min e para um único registro.
+- O sistema decide entrada ou saída pelo estado do aluno no dia: ausente/saiu → entrada; na creche → saída.
+- **Saída sem entrada no dia é bloqueada.** O admin pode **forçar**; o registro fica marcado (`forcado`, `motivo`, operador).
+- A pessoa do QR só movimenta as crianças dela (`aluno_pessoa.pode_buscar = 1`).
+- **Presença automática:** nada é marcado à mão; `/chamada` e o painel saem das movimentações.
+- Cada registro avisa os responsáveis com login (`/notificacoes`; o selo do sino atualiza a cada ~45 s).
+- Data/hora dos registros vem do PHP (America/Sao_Paulo), não do `NOW()` do MySQL.
+- A câmera só abre em **https** (ou localhost). No HostGator, ative o SSL gratuito no cPanel.
