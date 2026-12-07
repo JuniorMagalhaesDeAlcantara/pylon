@@ -62,3 +62,28 @@ Regras da portaria (`/portaria`, só admin):
 - Regras: "presente" manual só vale se o aluno **não tem nenhum registro** no dia; "ausente" manual perde para um QR lido **depois** do ajuste.
 - Fica registrado quem ajustou, quando e o motivo (`chamada_ajustes`, 1 por aluno/dia). Professor só ajusta alunos das turmas dele (`AccessControl`).
 - O ajuste vale no painel, no perfil do aluno e na visão do responsável. A portaria segue usando o estado físico (QR) para decidir entrada/saída.
+
+## Sprint 7 — ocorrências e medicamentos
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_005_saude.sql`
+(bancos novos já nascem certos pelo `schema.sql`). Ela adiciona `'medicamento'` ao tipo das notificações,
+a coluna `medicamento_administracoes.observacao` e dois índices.
+
+**Ocorrências** (`/ocorrencias`)
+- Admin e professor registram (professor só de alunos das turmas dele; o aluno precisa estar na creche hoje, já com o ajuste manual da chamada).
+- Tipos: febre (temperatura obrigatória, 34–42 °C), queda, machucado, mal-estar, choro excessivo, comportamento, outro.
+- Hora e professor são automáticos. O registro **não é editado nem apagado** (histórico de saúde).
+- Cada ocorrência avisa os responsáveis uma vez ("... Verifique as informações no Pylon.").
+- O responsável só **lê** as dos filhos (`/ocorrencias`, perfil do aluno). Acesso a registro de outro aluno responde 404.
+
+**Medicamentos** (`/medicamentos`, `/medicamentos/aluno/{id}`)
+- Admin e professor cadastram, editam e encerram (encerrar não apaga o histórico de doses).
+- `/medicamentos` = o que dar hoje: pendentes primeiro, atrasados em destaque, só de quem está na creche.
+- Cada dose: **Administrado** (1 toque) ou **Não administrado** (motivo obrigatório). Fica quem registrou e a hora.
+- Toque duplicado (mesmo remédio e resultado em menos de 5 min) é recusado, para não duplicar o aviso.
+- Cada dose avisa o responsável. O responsável vê remédios em uso e doses do dia no perfil do filho.
+
+**Saúde** (`/saude`, item na barra do professor e atalho no painel): resumo de hoje com os dois módulos.
+
+Atenção ao criar rotas: o nome do parâmetro do método precisa ser o do `{placeholder}` (ex.: `{id}` → `int $id`),
+porque o Router passa os parâmetros por nome.

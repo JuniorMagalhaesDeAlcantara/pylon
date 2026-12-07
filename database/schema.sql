@@ -205,7 +205,8 @@ CREATE TABLE medicamentos (
   observacoes       TEXT         NULL,
   ativo             TINYINT(1)   NOT NULL DEFAULT 1,
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  CONSTRAINT fk_med_aluno FOREIGN KEY (aluno_id) REFERENCES alunos(id)
+  CONSTRAINT fk_med_aluno FOREIGN KEY (aluno_id) REFERENCES alunos(id),
+  INDEX idx_med_aluno_ativo (aluno_id, ativo)
 ) ENGINE=InnoDB;
 
 CREATE TABLE medicamento_administracoes (
@@ -214,6 +215,8 @@ CREATE TABLE medicamento_administracoes (
   administrado_por  INT UNSIGNED NOT NULL,
   data_hora         DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   administrado      TINYINT(1)   NOT NULL DEFAULT 1,
+  observacao        VARCHAR(255) NULL,     -- Sprint 7: motivo quando NÃO foi administrado
+  INDEX idx_ma_med_data (medicamento_id, data_hora),
   CONSTRAINT fk_ma_medicamento FOREIGN KEY (medicamento_id)   REFERENCES medicamentos(id) ON DELETE CASCADE,
   CONSTRAINT fk_ma_usuario     FOREIGN KEY (administrado_por) REFERENCES usuarios(id)
 ) ENGINE=InnoDB;
@@ -240,7 +243,7 @@ CREATE TABLE notificacoes (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   usuario_id   INT UNSIGNED NOT NULL,     -- destinatário
   aluno_id     INT UNSIGNED NULL,         -- contexto, quando aplicável
-  tipo         ENUM('entrada','saida','rotina','sono','ocorrencia','aviso') NOT NULL,
+  tipo         ENUM('entrada','saida','rotina','sono','ocorrencia','medicamento','aviso') NOT NULL,
   titulo       VARCHAR(150) NOT NULL,
   mensagem     VARCHAR(255) NOT NULL,
   lida         TINYINT(1)   NOT NULL DEFAULT 0,

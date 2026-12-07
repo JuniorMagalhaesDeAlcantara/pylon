@@ -13,6 +13,7 @@ $ico = [
     'chamada'   => '<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3h6v3H9z"/><path d="M9 13l2 2 4-4"/>',
     'cadastros' => '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     'rotina'    => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    'saude'     => '<path d="M12 21s-7-4.4-9.3-9A5.2 5.2 0 0112 6.6 5.2 5.2 0 0121.3 12C19 16.6 12 21 12 21z"/><path d="M12 9.5v5M9.5 12h5"/>',
     'avisos'    => '<path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 004 0"/>',
 ];
 
@@ -26,6 +27,7 @@ if ($tipo === 'admin') {
 } elseif ($tipo === 'professor') {
     $nav[] = ['/rotina', 'Rotina', $ico['rotina'], [], 0];
     $nav[] = ['/chamada', 'Chamada', $ico['chamada'], [], 0];
+    $nav[] = ['/saude', 'Saúde', $ico['saude'], ['/ocorrencias', '/medicamentos'], 0];
     $nav[] = ['/alunos', 'Alunos', $ico['alunos'], [], 0];
 } elseif ($tipo === 'responsavel') {
     $nav[] = ['/alunos', 'Meus filhos', $ico['alunos'], [], 0];

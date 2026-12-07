@@ -106,3 +106,16 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--p);f
 .toast.erro{background:var(--co)}
 .kv small{display:inline;margin-left:6px;color:var(--mut);font-weight:600}
 .notif-ico.rotina{background:var(--suns);color:var(--sunt)}.notif-ico.sono{background:var(--ps);color:var(--p2)}.notif-ico.ocorrencia{background:var(--cos);color:var(--cot)}.notif-ico.aviso{background:var(--lis);color:#5546C9}
+
+/* Sprint 7 — ocorrências e medicamentos */
+.pick{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.pick-i{position:relative;display:block;margin:0;font-weight:inherit;cursor:pointer}
+.pick-i input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;pointer-events:none}
+.pick-i .opt{width:100%}
+.pick-i input:checked+.opt{background:var(--ps);border-color:var(--p);color:var(--p2)}
+.pick-i input:focus-visible+.opt{box-shadow:0 0 0 4px var(--ps)}
+.oc-ico{flex:none;width:44px;height:44px;border-radius:14px;display:inline-grid;place-items:center;font-size:22px;background:var(--cos)}
+.oc-ico.t-febre{background:var(--cos)}.oc-ico.t-queda,.oc-ico.t-machucado{background:var(--suns)}.oc-ico.t-mal_estar{background:var(--mints)}.oc-ico.t-choro_excessivo{background:var(--ps)}.oc-ico.t-comportamento,.oc-ico.t-outro{background:var(--lis)}
+.med-row{align-items:flex-start}.med-row .acoes{align-items:stretch}.med-row .acoes .btn-sm{width:100%}.med-row .acoes form{width:100%}
+.med-off{opacity:.65}
+.notif-ico.medicamento{background:var(--mints);color:var(--mintt)}

@@ -48,6 +48,11 @@ class AlunoController extends Controller
             'movs'       => Movimentacao::doDia($id, $dia),
             'rotina'     => Rotina::doDia($id, $dia),
             'atividades' => Rotina::atividades(),
+            // Sprint 7: saúde (responsável vê só os dos filhos, pois já passou por podeVerAluno)
+            'interno'      => $user['tipo'] !== 'responsavel',
+            'ocorrencias'  => Ocorrencia::doDia($id, $dia),
+            'medicamentos' => Medicamento::doAluno($id, true),
+            'doses'        => Medicamento::doDia($id, $dia),
         ]);
     }
 

@@ -53,6 +53,21 @@ return [
     'GET /rotina'               => 'RotinaController@index',
     'GET /rotina/{id}'          => 'RotinaController@aluno',
     'POST /rotina/{id}'         => 'RotinaController@salvar',
+    // Sprint 7: saúde — ocorrências e medicamentos
+    'GET /saude'                           => 'SaudeController@index',
+    'GET /ocorrencias'                     => 'OcorrenciaController@index',   // todos (responsável só lê)
+    'GET /ocorrencias/novo'                => 'OcorrenciaController@create',  // admin e professor
+    'POST /ocorrencias'                    => 'OcorrenciaController@store',
+    'GET /ocorrencias/{id}'                => 'OcorrenciaController@show',
+    'GET /medicamentos'                    => 'MedicamentoController@index',
+    'GET /medicamentos/aluno/{id}'         => 'MedicamentoController@aluno',
+    'GET /medicamentos/aluno/{id}/novo'    => 'MedicamentoController@create',
+    'POST /medicamentos/aluno/{id}'        => 'MedicamentoController@store',
+    'GET /medicamentos/{id}/editar'        => 'MedicamentoController@edit',
+    'POST /medicamentos/{id}'              => 'MedicamentoController@update',
+    'POST /medicamentos/{id}/ativo'        => 'MedicamentoController@ativo',
+    'GET /medicamentos/{id}/administrar'   => 'MedicamentoController@administrarForm',
+    'POST /medicamentos/{id}/administrar'  => 'MedicamentoController@administrar',
     // Notificações no app (responsável)
     'GET /notificacoes'          => 'NotificacaoController@index',
     'GET /notificacoes/contagem' => 'NotificacaoController@contagem',

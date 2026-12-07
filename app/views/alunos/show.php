@@ -83,4 +83,5 @@
 </div>
 <?php endif; ?>
 
-<div class="card empty">Ocorrências e medicamentos entram aqui nas próximas etapas.</div>
+<?php require __DIR__ . '/../saude/_ocorrencias.php'; ?>
+<?php require __DIR__ . '/../saude/_medicamentos.php'; ?>
