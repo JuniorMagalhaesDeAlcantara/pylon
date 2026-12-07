@@ -47,6 +47,8 @@ return [
     'POST /portaria/forcar'     => 'PortariaController@forcar',
     // Chamada do dia (admin e professor)
     'GET /chamada'              => 'ChamadaController@index',
+    // Sprint 5: ajuste manual da chamada (admin e professor)
+    'POST /chamada/ajuste'      => 'ChamadaController@ajustar',
     // Notificações no app (responsável)
     'GET /notificacoes'          => 'NotificacaoController@index',
     'GET /notificacoes/contagem' => 'NotificacaoController@contagem',

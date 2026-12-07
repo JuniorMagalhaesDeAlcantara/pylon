@@ -1,0 +1,47 @@
+<?php
+$rotulo = ['admin' => 'Administração', 'professor' => 'Professor(a)', 'responsavel' => 'Responsável'][$user['tipo']] ?? '';
+?>
+<div class="hero">
+    <h2>Olá, <?= e(primeiro_nome($user['nome'])) ?>! 👋</h2>
+    <p><?= e($rotulo) ?> · <?= e(fmt_data(date('Y-m-d'))) ?></p>
+</div>
+
+<?php if ($user['tipo'] === 'responsavel'): ?>
+    <?php if ($naoLidas): ?>
+    <a class="flash flash-ok" style="display:block" href="<?= url('notificacoes') ?>"><?= (int) $naoLidas ?> aviso(s) novo(s) ›</a>
+    <?php endif; ?>
+
+    <div class="tiles"><a class="tile big" href="<?= url('meu-qr') ?>"><span class="ico">📱</span><span>Meu QR Code<small>Mostre na portaria para buscar ou deixar</small></span></a></div>
+
+    <?php if (!$alunos): ?>
+        <div class="card empty">Nenhum filho vinculado ao seu acesso. Procure a secretaria.</div>
+    <?php else: ?>
+    <div class="section-h">Hoje</div>
+    <div class="card list">
+        <?php foreach ($alunos as $a): ?>
+        <a class="row" href="<?= url('alunos/' . (int) $a['id']) ?>">
+            <?= avatar($a['nome'], $a['foto']) ?>
+            <span class="grow">
+                <strong><?= e($a['nome']) ?></strong>
+                <small><?= e(estado_texto($a, true, false)) ?></small>
+            </span>
+            <?= estado_badge($a['estado']) ?>
+        </a>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
+<?php else: ?>
+    <div class="stats">
+        <div class="stat sage"><div class="num"><?= (int) $resumo['presentes'] ?></div><div class="lbl">Na creche</div></div>
+        <div class="stat"><div class="num"><?= (int) $resumo['saiu'] ?></div><div class="lbl">Já saíram</div></div>
+        <div class="stat red"><div class="num"><?= (int) $resumo['ausentes'] ?></div><div class="lbl">Ausentes</div></div>
+    </div>
+    <p class="hint" style="margin:0 2px 16px">de <?= (int) $resumo['total'] ?> aluno(s) · atualizado a cada registro na portaria</p>
+    <div class="tiles">
+        <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('portaria') ?>"><span class="ico">📷</span>Portaria<small>Ler QR Code</small></a><?php endif; ?>
+        <a class="tile" href="<?= url('chamada') ?>"><span class="ico c">✅</span>Chamada<small>Presenças do dia</small></a>
+        <a class="tile" href="<?= url('alunos') ?>"><span class="ico b">🧒</span>Alunos<small>Fichas e turmas</small></a>
+        <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('cadastros') ?>"><span class="ico d">🗂️</span>Cadastros<small>Turmas e pessoas</small></a><?php endif; ?>
+    </div>
+<?php endif; ?>

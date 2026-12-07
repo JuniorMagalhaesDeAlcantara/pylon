@@ -51,3 +51,14 @@ Regras da portaria (`/portaria`, só admin):
 - Cada registro avisa os responsáveis com login (`/notificacoes`; o selo do sino atualiza a cada ~45 s).
 - Data/hora dos registros vem do PHP (America/Sao_Paulo), não do `NOW()` do MySQL.
 - A câmera só abre em **https** (ou localhost). No HostGator, ative o SSL gratuito no cPanel.
+
+## Sprint 5 — presença/chamada com ajuste manual
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_003_chamada_ajustes.sql`
+(bancos novos já nascem certos pelo `schema.sql`).
+
+- A chamada (`/chamada`, admin e professor) continua **automática** pelas entradas/saídas do QR.
+- Professor/admin podem **corrigir** na própria lista: *Marcar presente* (criança veio sem passar pelo QR) ou *Marcar ausente* (registro errado). *Voltar ao automático* desfaz.
+- Regras: "presente" manual só vale se o aluno **não tem nenhum registro** no dia; "ausente" manual perde para um QR lido **depois** do ajuste.
+- Fica registrado quem ajustou, quando e o motivo (`chamada_ajustes`, 1 por aluno/dia). Professor só ajusta alunos das turmas dele (`AccessControl`).
+- O ajuste vale no painel, no perfil do aluno e na visão do responsável. A portaria segue usando o estado físico (QR) para decidir entrada/saída.

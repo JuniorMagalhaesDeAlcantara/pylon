@@ -1,0 +1,6 @@
+# Aqui só entram imagens enviadas. Nada executa e nada lista.
+Options -Indexes -ExecCGI
+RemoveHandler .php .phtml .php3 .php5 .php7 .phps
+<FilesMatch "\.(php|phtml|php\d|phps)$">
+    Require all denied
+</FilesMatch>

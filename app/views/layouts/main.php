@@ -47,15 +47,16 @@ $flash = flash_pull();
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2C4A63">
-<title>Pylon</title>
+<meta name="theme-color" content="#2B6FDE">
+<title>Pylon - Estrela Cadente</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="<?= url('img/logo.svg') ?>">
 <link rel="stylesheet" href="<?= url('css/app.css') ?>">
 </head>
 <body<?= $tipo === 'responsavel' ? ' data-avisos-url="' . e(url('notificacoes/contagem')) . '"' : '' ?>>
 <header class="topbar">
-    <span class="brand">Pylon</span>
+    <span class="brand"><?php $logoSize = 36; include __DIR__ . '/_logo.php'; ?><span>Pylon<small>Estrela Cadente</small></span></span>
     <?php if ($user): ?>
     <form method="post" action="<?= url('logout') ?>">
         <?= csrf_field() ?>
@@ -74,7 +75,7 @@ $flash = flash_pull();
 <?php if ($user): ?>
 <nav class="bottomnav">
     <?php foreach ($nav as [$href, $label, $icon, $extras, $badge]): ?>
-    <a href="<?= url($href) ?>" class="navitem <?= $ativo($href, $extras) ? 'active' : '' ?>">
+    <a href="<?= url($href) ?>" class="navitem <?= $ativo($href, $extras) ? 'active' : '' ?>" <?= $ativo($href, $extras) ? 'aria-current="page"' : '' ?>>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><?= $icon ?></svg>
         <span><?= e($label) ?></span>
         <?php if ($href === '/notificacoes'): ?><span class="nav-badge" data-badge-avisos <?= $badge ? '' : 'hidden' ?>><?= $badge > 99 ? '99+' : (int) $badge ?></span><?php endif; ?>

@@ -1,0 +1,84 @@
+<?php
+declare(strict_types=1);
+
+/** Chamada do dia (admin: todas as turmas; professor: só a(s) dele(s), via AccessControl) + ajuste manual. */
+class ChamadaController extends Controller
+{
+    public function index(): void
+    {
+        $user = Auth::requireRole('admin', 'professor');
+        $dia = Movimentacao::diaValido($_GET['data'] ?? null);
+
+        $cham = Chamada::doDia(AccessControl::alunosPermitidos($user), $dia);
+        $alunos = $cham['alunos'];
+
+        // Opções do filtro vêm só das turmas que o usuário realmente vê.
+        $turmas = [];
+        foreach ($alunos as $a) {
+            $turmas[(int) $a['turma_id']] = $a['turma'];
+        }
+        $turma = (int) ($_GET['turma'] ?? 0);
+        if ($turma > 0 && isset($turmas[$turma])) {
+            $alunos = array_values(array_filter($alunos, fn ($a) => (int) $a['turma_id'] === $turma));
+        } else {
+            $turma = 0;
+        }
+
+        $porTurma = [];
+        foreach ($alunos as $a) {
+            $porTurma[$a['turma']][] = $a;
+        }
+        $this->view('chamada/index', [
+            'dia'      => $dia,
+            'ehHoje'   => $dia === date('Y-m-d'),
+            'turma'    => $turma,
+            'turmas'   => $turmas,
+            'porTurma' => $porTurma,
+            'resumo'   => Chamada::resumo($alunos),
+        ]);
+    }
+
+    /**
+     * POST /chamada/ajuste — acao: presente | ausente | automatico (remove o ajuste).
+     * O aluno vem do formulário: sempre conferido contra AccessControl (professor só mexe na turma dele).
+     */
+    public function ajustar(): void
+    {
+        $user = Auth::requireRole('admin', 'professor');
+        csrf_check();
+
+        $alunoId = (int) ($_POST['aluno_id'] ?? 0);
+        $dia = Movimentacao::diaValido($_POST['data'] ?? null);
+        $acao = (string) ($_POST['acao'] ?? '');
+        $turma = (int) ($_POST['turma'] ?? 0);
+        $volta = 'chamada?data=' . $dia . ($turma > 0 ? '&turma=' . $turma : '') . '#aluno-' . $alunoId;
+
+        if (!in_array($acao, ['presente', 'ausente', 'automatico'], true) || !AccessControl::podeVerAluno($user, $alunoId)) {
+            Controller::renderError(403);
+        }
+        // Ajuste em dia anterior à matrícula não faz sentido (o aluno nem aparece na chamada daquele dia).
+        $cham = Chamada::doDia([$alunoId], $dia);
+        if (!$cham['alunos']) {
+            flash('Este aluno não faz parte da chamada desse dia.', 'erro');
+            $this->redirect($volta);
+        }
+        $nome = primeiro_nome($cham['alunos'][0]['nome']);
+
+        if ($acao === 'automatico') {
+            Chamada::removerAjuste($alunoId, $dia);
+            flash("Chamada de $nome voltou ao automático.");
+            $this->redirect($volta);
+        }
+
+        $estado = $cham['alunos'][0];
+        // Só faz sentido corrigir no sentido contrário ao que o sistema mostra hoje.
+        if (($acao === 'presente') === ($estado['estado'] !== 'ausente')) {
+            flash("$nome já consta como " . ($acao === 'presente' ? 'presente' : 'ausente') . '.');
+            $this->redirect($volta);
+        }
+        $motivo = input_str('motivo', 255) ?: null;
+        Chamada::ajustar($alunoId, $dia, $acao, $motivo, (int) $user['id']);
+        flash($acao === 'presente' ? "$nome marcado(a) como presente." : "$nome marcado(a) como ausente.");
+        $this->redirect($volta);
+    }
+}

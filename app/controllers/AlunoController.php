@@ -41,7 +41,7 @@ class AlunoController extends Controller
         $this->view('alunos/show', [
             'aluno'    => $aluno,
             'vinculos' => $vinculos,
-            'hoje'     => Movimentacao::estadoDoDia([$id], $hoje)[$id],
+            'hoje'     => Chamada::estadoEfetivo([$id], $hoje)[$id],
             'movs'     => Movimentacao::doDia($id, $hoje),
         ]);
     }

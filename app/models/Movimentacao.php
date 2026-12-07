@@ -33,13 +33,13 @@ class Movimentacao
 
     /**
      * @param  int[] $alunoIds
-     * @return array<int, array{estado: string, entrada: ?string, saida: ?string, sem_entrada: bool}>
+     * @return array<int, array{estado: string, entrada: ?string, saida: ?string, sem_entrada: bool, ultima_em: ?string}>
      */
     public static function estadoDoDia(array $alunoIds, string $dia): array
     {
         $res = [];
         foreach ($alunoIds as $id) {
-            $res[(int) $id] = ['estado' => 'ausente', 'entrada' => null, 'saida' => null, 'sem_entrada' => false];
+            $res[(int) $id] = ['estado' => 'ausente', 'entrada' => null, 'saida' => null, 'sem_entrada' => false, 'ultima_em' => null];
         }
         if (!$res) {
             return [];
@@ -57,6 +57,7 @@ class Movimentacao
         foreach ($st->fetchAll() as $m) {
             $r = &$res[(int) $m['aluno_id']];
             $hora = date('H:i', strtotime($m['data_hora']));
+            $r['ultima_em'] = $m['data_hora'];
             if ($m['tipo'] === 'entrada') {
                 $r['entrada'] ??= $hora;      // mostra a primeira entrada do dia
                 $r['saida'] = null;           // voltou: a saída anterior deixa de valer
