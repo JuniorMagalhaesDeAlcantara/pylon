@@ -7,6 +7,13 @@
     <?= avatar($aluno['nome'], $aluno['foto'], 'alunos', 'lg') ?>
 </div>
 
+<form class="filters" method="get" action="<?= url('alunos/' . (int) $aluno['id']) ?>">
+    <div class="line">
+        <input type="date" name="data" value="<?= e($dia) ?>" max="<?= e(date('Y-m-d')) ?>" aria-label="Dia">
+        <button class="btn-sm" type="submit">Ver dia</button>
+    </div>
+</form>
+
 <?php if ($user['tipo'] === 'admin'): ?>
 <div class="card">
     <h3>Responsáveis e autorizados</h3>
@@ -34,10 +41,11 @@
 </div>
 <?php endif; ?>
 
+<?php $interno = $user['tipo'] !== 'responsavel'; ?>
 <div class="card">
     <div class="vinc-top">
-        <span class="grow"><h3 style="margin:0">Hoje</h3><small><?= e(estado_texto($hoje, true, $user['tipo'] !== 'responsavel')) ?></small></span>
-        <?= estado_badge($hoje['estado']) ?>
+        <span class="grow"><h3 style="margin:0"><?= $ehHoje ? 'Hoje' : e(fmt_data($dia)) ?></h3><small><?= e(estado_texto($estado, $ehHoje, $interno)) ?></small></span>
+        <?= estado_badge($estado['estado']) ?>
     </div>
     <?php if ($movs): ?>
     <div style="margin-top:8px">
@@ -56,4 +64,23 @@
     <?php endif; ?>
 </div>
 
-<div class="card empty">Rotina e ocorrências entram aqui nas próximas etapas.</div>
+<div class="card">
+    <h3>Rotina<?= $ehHoje ? ' de hoje' : ' · ' . e(fmt_data($dia)) ?></h3>
+    <?php require __DIR__ . '/../rotina/_resumo.php'; ?>
+    <?php if ($ehHoje && $interno): ?>
+        <?php if ($estado['estado'] !== 'ausente'): ?>
+        <div class="actions"><a class="btn-sm" href="<?= url('rotina/' . (int) $aluno['id']) ?>">Registrar rotina</a></div>
+        <?php else: ?>
+        <p class="hint">Para registrar a rotina, o aluno precisa constar como presente. <a href="<?= url('chamada?turma=' . (int) $aluno['turma_id'] . '#aluno-' . (int) $aluno['id']) ?>">Ir para a chamada</a></p>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>
+
+<?php if (!empty($aluno['observacoes'])): ?>
+<div class="card">
+    <h3>Observações do cadastro</h3>
+    <p style="margin:0;white-space:pre-line"><?= e($aluno['observacoes']) ?></p>
+</div>
+<?php endif; ?>
+
+<div class="card empty">Ocorrências e medicamentos entram aqui nas próximas etapas.</div>

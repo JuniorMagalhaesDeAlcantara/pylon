@@ -166,6 +166,9 @@ CREATE TABLE atividades (
   icone  VARCHAR(10) NULL
 ) ENGINE=InnoDB;
 
+INSERT INTO atividades (nome, icone) VALUES
+  ('Pintura', '🎨'), ('História', '📚'), ('Música', '🎵'), ('Recreação', '🏃');
+
 CREATE TABLE rotina_atividade (
   rotina_id    INT UNSIGNED NOT NULL,
   atividade_id INT UNSIGNED NOT NULL,

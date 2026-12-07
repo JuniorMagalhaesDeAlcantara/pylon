@@ -37,12 +37,17 @@ class AlunoController extends Controller
             Controller::renderError(404);
         }
         $vinculos = $user['tipo'] === 'admin' ? Aluno::vinculos($id) : [];
-        $hoje = date('Y-m-d');
+        // ?data=AAAA-MM-DD consulta um dia anterior (presença + rotina); sem data, hoje.
+        $dia = Movimentacao::diaValido($_GET['data'] ?? null);
         $this->view('alunos/show', [
-            'aluno'    => $aluno,
-            'vinculos' => $vinculos,
-            'hoje'     => Chamada::estadoEfetivo([$id], $hoje)[$id],
-            'movs'     => Movimentacao::doDia($id, $hoje),
+            'aluno'      => $aluno,
+            'vinculos'   => $vinculos,
+            'dia'        => $dia,
+            'ehHoje'     => $dia === date('Y-m-d'),
+            'estado'     => Chamada::estadoEfetivo([$id], $dia)[$id],
+            'movs'       => Movimentacao::doDia($id, $dia),
+            'rotina'     => Rotina::doDia($id, $dia),
+            'atividades' => Rotina::atividades(),
         ]);
     }
 

@@ -49,6 +49,10 @@ return [
     'GET /chamada'              => 'ChamadaController@index',
     // Sprint 5: ajuste manual da chamada (admin e professor)
     'POST /chamada/ajuste'      => 'ChamadaController@ajustar',
+    // Sprint 6: rotina diária (admin e professor)
+    'GET /rotina'               => 'RotinaController@index',
+    'GET /rotina/{id}'          => 'RotinaController@aluno',
+    'POST /rotina/{id}'         => 'RotinaController@salvar',
     // Notificações no app (responsável)
     'GET /notificacoes'          => 'NotificacaoController@index',
     'GET /notificacoes/contagem' => 'NotificacaoController@contagem',

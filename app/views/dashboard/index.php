@@ -39,8 +39,10 @@ $rotulo = ['admin' => 'Administração', 'professor' => 'Professor(a)', 'respons
     </div>
     <p class="hint" style="margin:0 2px 16px">de <?= (int) $resumo['total'] ?> aluno(s) · atualizado a cada registro na portaria</p>
     <div class="tiles">
+        <?php if ($user['tipo'] === 'professor'): ?><a class="tile big" href="<?= url('rotina') ?>"><span class="ico">🍽️</span><span>Registrar rotina<small>Alimentação, sono, humor e atividades</small></span></a><?php endif; ?>
         <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('portaria') ?>"><span class="ico">📷</span>Portaria<small>Ler QR Code</small></a><?php endif; ?>
         <a class="tile" href="<?= url('chamada') ?>"><span class="ico c">✅</span>Chamada<small>Presenças do dia</small></a>
+        <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('rotina') ?>"><span class="ico b">🍽️</span>Rotina<small>Registro do dia</small></a><?php endif; ?>
         <a class="tile" href="<?= url('alunos') ?>"><span class="ico b">🧒</span>Alunos<small>Fichas e turmas</small></a>
         <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('cadastros') ?>"><span class="ico d">🗂️</span>Cadastros<small>Turmas e pessoas</small></a><?php endif; ?>
     </div>
