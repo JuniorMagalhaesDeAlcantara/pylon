@@ -10,6 +10,12 @@ abstract class Controller
         $naoLidas = ($user && $user['tipo'] === 'responsavel')
             ? Notificacao::naoLidas((int) $user['id'], AccessControl::alunosPermitidos($user))
             : 0;
+        // selo "novas" do Mural (se a migração 007 ainda não rodou, não derruba a tela)
+        try {
+            $muralNovas = $user ? Feed::naoVistas($user) : 0;
+        } catch (Throwable $e) {
+            $muralNovas = 0;
+        }
         extract($data, EXTR_SKIP);
         ob_start();
         require BASE_PATH . "/app/views/$view.php";
