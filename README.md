@@ -134,6 +134,7 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - Configure no `.env`: `APP_URL`, `MAIL_FROM`, `APP_INSTITUICAO` e `APP_DOWNLOAD_URL`. Sem `APP_DOWNLOAD_URL`, o trecho do Android ensina a instalar pelo Chrome (⋮ → Instalar app).
 - Textos: `app/views/emails/_conteudo.php` (o HTML e o texto puro usam a mesma lista, então é só editar ali).
 - **Local:** nada é enviado; o texto vai para `storage/logs/mail.log` e o HTML para `storage/logs/mail-*.html` (abra no navegador para ver como ficou).
+<<<<<<< HEAD
 
 ## Receita médica nos medicamentos
 
@@ -147,3 +148,5 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - Medicamentos cadastrados antes da migração aparecem com o selo **"Sem receita"** para a equipe; é só editar e anexar.
 - `public/.user.ini` sobe o limite de upload do PHP para 10 MB (a HostGator lê esse arquivo). Em XAMPP/WAMP local, ajuste `upload_max_filesize` e `post_max_size` no `php.ini` se precisar.
 - **Backup:** as receitas ficam só em `storage/receitas/`. Inclua essa pasta no backup junto com o banco.
+=======
+>>>>>>> 97805b77414bebb6bccd0c3bd7a219ecf39f8093
