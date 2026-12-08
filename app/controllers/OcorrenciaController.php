@@ -101,7 +101,8 @@ class OcorrenciaController extends Controller
                 $d['aluno_id'],
                 'ocorrencia',
                 'Ocorrência: ' . Ocorrencia::TIPOS[$d['tipo']][0],
-                Ocorrencia::mensagemAviso($d['tipo'], (string) $aluno['nome'], $temp)
+                Ocorrencia::mensagemAviso($d['tipo'], (string) $aluno['nome'], $temp),
+                "ocorrencias/$id" // tocar no aviso abre a própria ocorrência
             );
             $pdo->commit();
         } catch (Throwable $e) {

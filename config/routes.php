@@ -68,9 +68,13 @@ return [
     'POST /medicamentos/{id}/ativo'        => 'MedicamentoController@ativo',
     'GET /medicamentos/{id}/administrar'   => 'MedicamentoController@administrarForm',
     'POST /medicamentos/{id}/administrar'  => 'MedicamentoController@administrar',
-    // Notificações no app (responsável)
-    'GET /notificacoes'          => 'NotificacaoController@index',
-    'GET /notificacoes/contagem' => 'NotificacaoController@contagem',
+    // Notificações no app (responsável) — Sprint 8: central completa
+    'GET /notificacoes'               => 'NotificacaoController@index',
+    'GET /notificacoes/contagem'      => 'NotificacaoController@contagem',
+    'POST /notificacoes/lidas'        => 'NotificacaoController@marcarTodas',
+    'GET /notificacoes/preferencias'  => 'NotificacaoController@preferencias',
+    'POST /notificacoes/preferencias' => 'NotificacaoController@salvarPreferencias',
+    'POST /notificacoes/{id}/abrir'   => 'NotificacaoController@abrir',
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

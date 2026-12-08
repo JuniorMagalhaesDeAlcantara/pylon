@@ -246,12 +246,22 @@ CREATE TABLE notificacoes (
   tipo         ENUM('entrada','saida','rotina','sono','ocorrencia','medicamento','aviso') NOT NULL,
   titulo       VARCHAR(150) NOT NULL,
   mensagem     VARCHAR(255) NOT NULL,
+  link         VARCHAR(120) NULL,         -- destino ao tocar (ex.: 'ocorrencias/12'); NULL = perfil do aluno
   lida         TINYINT(1)   NOT NULL DEFAULT 0,
   created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notif_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
   CONSTRAINT fk_notif_aluno   FOREIGN KEY (aluno_id)   REFERENCES alunos(id),
   INDEX idx_notif_usuario_lida (usuario_id, lida),
-  INDEX idx_notif_usuario_data (usuario_id, created_at)
+  INDEX idx_notif_usuario_data (usuario_id, created_at),
+  INDEX idx_notif_usuario_aluno (usuario_id, aluno_id, created_at)
+) ENGINE=InnoDB;
+
+-- Tipos que o usuário escolheu NÃO receber (sem linha = recebe). Ocorrência/medicamento não entram aqui.
+CREATE TABLE notificacao_silenciadas (
+  usuario_id INT UNSIGNED NOT NULL,
+  tipo       ENUM('entrada','saida','rotina','sono') NOT NULL,
+  PRIMARY KEY (usuario_id, tipo),
+  CONSTRAINT fk_ns_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------

@@ -119,3 +119,10 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--p);f
 .med-row{align-items:flex-start}.med-row .acoes{align-items:stretch}.med-row .acoes .btn-sm{width:100%}.med-row .acoes form{width:100%}
 .med-off{opacity:.65}
 .notif-ico.medicamento{background:var(--mints);color:var(--mintt)}
+
+/* ===== Sprint 8: central de notificações ===== */
+.notif-f{margin:0;border-bottom:1px solid var(--line)}.notif-f:last-child{border-bottom:0}
+.notif-f .notif{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;align-items:center}
+.notif-f .notif.novo{background:var(--suns)}
+.notif-f .notif:active{background:var(--ps)}
+.notif-ico.entrada{background:var(--mints);color:var(--mintt)}

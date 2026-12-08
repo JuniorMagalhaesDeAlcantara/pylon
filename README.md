@@ -87,3 +87,21 @@ a coluna `medicamento_administracoes.observacao` e dois índices.
 
 Atenção ao criar rotas: o nome do parâmetro do método precisa ser o do `{placeholder}` (ex.: `{id}` → `int $id`),
 porque o Router passa os parâmetros por nome.
+
+## Sprint 8 — central de notificações
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_006_central_notificacoes.sql`
+(bancos novos já nascem certos pelo `schema.sql`). Ela adiciona `notificacoes.link`, um índice por filho
+e a tabela `notificacao_silenciadas`.
+
+Central do responsável (`/notificacoes`, item **Avisos** da barra):
+- **Filtros:** Todas / Não lidas, por filho e por tipo (entrada, saída, alimentação, sono, ocorrência, medicamento, aviso). Agrupada por dia, 30 por página, com "Ver avisos mais antigos".
+- **Leitura individual:** tocar num aviso o marca como lido e abre o item (`POST /notificacoes/{id}/abrir`). Ocorrência abre a própria ocorrência (`notificacoes.link`); os demais abrem o perfil do filho.
+- **Abrir a tela não marca tudo como lido** (mudança da Sprint 4): o selo do sino só zera quando o responsável lê ou usa "Marcar todas como lidas".
+- **Preferências** (`/notificacoes/preferencias`): o responsável pode desligar entrada, saída, alimentação e sono. **Ocorrência e medicamento nunca podem ser desligados** (o servidor ignora qualquer tentativa). Desligar só impede de criar o aviso; a informação continua no perfil do filho.
+- **Limpeza:** avisos **já lidos** com mais de 90 dias são apagados ao abrir a central. Os não lidos nunca são apagados.
+- Segurança: o filho da URL é validado contra `AccessControl`; abrir aviso de outra família não faz nada; todo POST usa `csrf_check()`.
+
+Para criar um aviso que abre uma tela específica: `Notificacao::criarParaResponsaveis($alunoId, $tipo, $titulo, $mensagem, 'caminho/interno')`.
+
+Fora desta sprint: mural de avisos (Sprint 9, usa o tipo `aviso`) e Web Push (Sprint 11).
