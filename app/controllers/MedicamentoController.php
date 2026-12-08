@@ -8,6 +8,9 @@ declare(strict_types=1);
  *  GET  /medicamentos/aluno/{id}         remédios do aluno + histórico; cadastrar, editar, encerrar
  *  POST /medicamentos/{id}/administrar   registra "administrado" ou "não administrado (motivo)"
  * O responsável vê os remédios e o histórico no perfil do filho (somente leitura) e é avisado a cada dose.
+ *
+ * Receita médica: obrigatória no cadastro (foto ou PDF). Fica em storage/receitas/ (fora de public/)
+ * e só abre por GET /medicamentos/{id}/receita, para quem pode ver o aluno.
  */
 class MedicamentoController extends Controller
 {
@@ -85,12 +88,25 @@ class MedicamentoController extends Controller
         csrf_check();
         $aluno = $this->alunoDoUsuario($user, $id);
         [$d, $erros] = $this->validar();
+        $receita = null;
+        if (!$erros) {
+            [$receita, $erroReceita] = Upload::receita($_FILES['receita'] ?? null);
+            if ($erroReceita !== null || $receita === null) {
+                $erros['receita'] = $erroReceita ?? 'Anexe a receita médica (foto ou PDF).';
+            }
+        }
         if ($erros) {
             $this->view('medicamentos/form', ['aluno' => $aluno, 'med' => $d + ['id' => null], 'erros' => $erros]);
             return;
         }
-        Medicamento::salvar(null, $id, $d['nome'], $d['dosagem'] ?: null, $d['horario'] ?: null, $d['observacoes'] ?: null);
-        flash('Medicamento cadastrado.');
+        try {
+            $medId = Medicamento::salvar(null, $id, $d['nome'], $d['dosagem'] ?: null, $d['horario'] ?: null, $d['observacoes'] ?: null);
+            Medicamento::definirReceita($medId, $receita['arquivo'], $receita['nome'], (int) $user['id']);
+        } catch (Throwable $e) {
+            Upload::apagarReceita($receita['arquivo']);   // não deixa arquivo órfão
+            throw $e;
+        }
+        flash('Medicamento cadastrado com a receita.');
         $this->redirect("medicamentos/aluno/$id");
     }
 
@@ -107,12 +123,28 @@ class MedicamentoController extends Controller
         csrf_check();
         $med = $this->medDoUsuario($user, $id);
         [$d, $erros] = $this->validar();
+        $receita = null;
+        if (!$erros) {
+            // Na edição a receita é opcional: só troca se vier arquivo novo.
+            [$receita, $erroReceita] = Upload::receita($_FILES['receita'] ?? null);
+            if ($erroReceita !== null) {
+                $erros['receita'] = $erroReceita;
+            }
+        }
         if ($erros) {
-            $this->view('medicamentos/form', ['aluno' => $this->alunoDoUsuario($user, (int) $med['aluno_id']), 'med' => $d + ['id' => $id], 'erros' => $erros]);
+            $this->view('medicamentos/form', [
+                'aluno' => $this->alunoDoUsuario($user, (int) $med['aluno_id']),
+                'med'   => $d + ['id' => $id, 'receita_arquivo' => $med['receita_arquivo'], 'receita_nome' => $med['receita_nome'],
+                                 'receita_em' => $med['receita_em'], 'receita_por_nome' => $med['receita_por_nome']],
+                'erros' => $erros,
+            ]);
             return;
         }
         Medicamento::salvar($id, (int) $med['aluno_id'], $d['nome'], $d['dosagem'] ?: null, $d['horario'] ?: null, $d['observacoes'] ?: null);
-        flash('Medicamento atualizado.');
+        if ($receita !== null) {
+            Upload::apagarReceita(Medicamento::definirReceita($id, $receita['arquivo'], $receita['nome'], (int) $user['id']));
+        }
+        flash($receita !== null ? 'Medicamento e receita atualizados.' : 'Medicamento atualizado.');
         $this->redirect('medicamentos/aluno/' . (int) $med['aluno_id']);
     }
 
@@ -187,6 +219,31 @@ class MedicamentoController extends Controller
             ? ($deu ? $med['nome'] . ' registrado como administrado às ' . date('H:i') . '.' : 'Registrado: ' . $med['nome'] . ' não foi administrado.')
             : 'Esse registro já foi feito há poucos minutos.', $gravou ? 'ok' : 'erro');
         $this->redirect($destino);
+    }
+
+    /** Abre a receita no navegador (imagem ou PDF). Admin, professor da turma e responsável do aluno. */
+    public function receita(int $id): void
+    {
+        $user = Auth::requireLogin();
+        $med = $this->medDoUsuario($user, $id);
+        $arquivo = $med['receita_arquivo'] ? Upload::dirReceitas() . '/' . basename($med['receita_arquivo']) : '';
+        if ($arquivo === '' || !is_file($arquivo)) {
+            Controller::renderError(404);
+        }
+        $mime = match (strtolower(pathinfo($arquivo, PATHINFO_EXTENSION))) {
+            'pdf'  => 'application/pdf',
+            'png'  => 'image/png',
+            'webp' => 'image/webp',
+            default => 'image/jpeg',
+        };
+        $nome = $med['receita_nome'] ?: basename($arquivo);
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . filesize($arquivo));
+        header("Content-Disposition: inline; filename*=UTF-8''" . rawurlencode($nome));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        readfile($arquivo);
+        exit;
     }
 
     // ---------- internos ----------

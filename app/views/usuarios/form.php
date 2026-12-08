@@ -31,7 +31,12 @@
     <label for="senha"><?= $novo ? 'Senha inicial' : 'Nova senha (deixe em branco para manter)' ?></label>
     <input id="senha" name="senha" type="password" minlength="8" <?= $novo ? 'required' : '' ?> autocomplete="new-password">
     <?= field_err($erros, 'senha') ?>
-    <p class="hint">Mínimo de 8 caracteres.</p>
+    <p class="hint">Mínimo de 8 caracteres. É provisória: no <?= $novo ? 'primeiro' : 'próximo' ?> login a pessoa é obrigada a criar a própria senha.</p>
+
+    <?php if ($novo): ?>
+    <label class="check"><input type="checkbox" name="enviar_email" value="1" <?= checked($u['enviar_email'] ?? 1) ?>> Enviar e-mail de boas-vindas</label>
+    <p class="hint">Explica o Pylon, manda o endereço, o e-mail e a senha provisória e ensina a instalar no Android e no iPhone.</p>
+    <?php endif; ?>
 
     <button class="btn" type="submit"><?= $novo ? 'Criar acesso' : 'Salvar alterações' ?></button>
 </form>

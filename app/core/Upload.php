@@ -42,6 +42,66 @@ class Upload
         return [$nome, null];
     }
 
+    // ---------- receita médica (imagem ou PDF), guardada FORA de public/ ----------
+
+    public const RECEITA_MAX_MB = 8;
+    private const RECEITA_MIMES = [
+        'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf',
+    ];
+
+    public static function dirReceitas(): string
+    {
+        return BASE_PATH . '/storage/receitas';
+    }
+
+    /**
+     * Valida pelo conteúdo do arquivo (não pelo nome) e grava com nome aleatório.
+     * @return array{0: ?array, 1: ?string} [['arquivo' => ..., 'nome' => original] | null, erro | null]
+     *         Sem arquivo enviado devolve [null, null].
+     */
+    public static function receita(?array $file): array
+    {
+        if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return [null, null];
+        }
+        if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+            || $file['size'] > self::RECEITA_MAX_MB * 1024 * 1024) {
+            return [null, 'A receita deve ter no máximo ' . self::RECEITA_MAX_MB . ' MB.'];
+        }
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            return [null, 'Não foi possível enviar a receita (erro ' . (int) $file['error'] . ').'];
+        }
+
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '';
+        $ext = self::RECEITA_MIMES[$mime] ?? null;
+        $valido = match ($ext) {
+            'pdf'   => file_get_contents($file['tmp_name'], false, null, 0, 5) === '%PDF-',
+            null    => false,
+            default => (bool) @getimagesize($file['tmp_name']),
+        };
+        if (!$valido) {
+            return [null, 'A receita precisa ser uma foto (JPG, PNG, WebP) ou um PDF.'];
+        }
+
+        $dir = self::dirReceitas();
+        if (!is_dir($dir) && !mkdir($dir, 0750, true)) {
+            return [null, 'Pasta de receitas indisponível.'];
+        }
+        $arquivo = bin2hex(random_bytes(16)) . '.' . $ext;
+        if (!move_uploaded_file($file['tmp_name'], "$dir/$arquivo")) {
+            return [null, 'Falha ao gravar a receita.'];
+        }
+        $original = mb_substr(preg_replace('/[^\p{L}\p{N} ._()-]/u', '', basename((string) $file['name'])) ?: "receita.$ext", 0, 150);
+        return [['arquivo' => $arquivo, 'nome' => $original], null];
+    }
+
+    public static function apagarReceita(?string $arquivo): void
+    {
+        if ($arquivo) {
+            @unlink(self::dirReceitas() . '/' . basename($arquivo));
+        }
+    }
+
     public static function apagar(?string $nome, string $sub): void
     {
         // basename() impede "../" vindo de dado corrompido

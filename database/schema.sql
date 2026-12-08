@@ -18,6 +18,7 @@ CREATE TABLE usuarios (
   nome          VARCHAR(120)  NOT NULL,
   email         VARCHAR(150)  NOT NULL UNIQUE,
   senha_hash    VARCHAR(255)  NOT NULL,
+  trocar_senha  TINYINT(1)    NOT NULL DEFAULT 0,   -- 1 = obrigado a trocar no próximo login
   tipo          ENUM('admin','professor','responsavel') NOT NULL,
   telefone      VARCHAR(20)   NULL,
   foto          VARCHAR(255)  NULL,
@@ -26,6 +27,20 @@ CREATE TABLE usuarios (
   created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_usuarios_tipo (tipo)
+) ENGINE=InnoDB;
+
+-- Links de "Esqueci minha senha" (só o hash do token; 1 hora, 1 uso)
+CREATE TABLE senha_resets (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id  INT UNSIGNED NOT NULL,
+  token_hash  CHAR(64)     NOT NULL,
+  expira_em   DATETIME     NOT NULL,
+  usado_em    DATETIME     NULL,
+  ip          VARCHAR(45)  NULL,
+  created_at  DATETIME     NOT NULL,
+  UNIQUE KEY uq_sr_token (token_hash),
+  INDEX idx_sr_usuario (usuario_id, created_at),
+  CONSTRAINT fk_sr_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
@@ -203,9 +218,14 @@ CREATE TABLE medicamentos (
   dosagem           VARCHAR(60)  NULL,
   horario_previsto  TIME         NULL,
   observacoes       TEXT         NULL,
+  receita_arquivo   VARCHAR(80)  NULL,     -- receita médica (foto/PDF) em storage/receitas/
+  receita_nome      VARCHAR(150) NULL,     -- nome original do arquivo
+  receita_em        DATETIME     NULL,
+  receita_por       INT UNSIGNED NULL,
   ativo             TINYINT(1)   NOT NULL DEFAULT 1,
   created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_med_aluno FOREIGN KEY (aluno_id) REFERENCES alunos(id),
+  CONSTRAINT fk_med_receita_por FOREIGN KEY (receita_por) REFERENCES usuarios(id),
   INDEX idx_med_aluno_ativo (aluno_id, ativo)
 ) ENGINE=InnoDB;
 

@@ -20,7 +20,7 @@ class UsuarioController extends Controller
     {
         Auth::requireRole('admin');
         $this->view('usuarios/form', [
-            'u' => ['id' => null, 'nome' => '', 'email' => '', 'telefone' => '', 'tipo' => (string) ($_GET['tipo'] ?? 'professor')],
+            'u' => ['id' => null, 'nome' => '', 'email' => '', 'telefone' => '', 'tipo' => (string) ($_GET['tipo'] ?? 'professor'), 'enviar_email' => 1],
             'erros' => [],
         ]);
     }
@@ -31,11 +31,18 @@ class UsuarioController extends Controller
         csrf_check();
         [$d, $erros] = $this->validar(null);
         if ($erros) {
-            $this->view('usuarios/form', ['u' => $d + ['id' => null], 'erros' => $erros]);
+            $this->view('usuarios/form', ['u' => $d + ['id' => null, 'enviar_email' => input_bool('enviar_email')], 'erros' => $erros]);
             return;
         }
         Usuario::criar($d['nome'], $d['email'], $d['senha'], $d['tipo'], $d['telefone'] ?: null);
-        flash('Acesso criado. Passe o e-mail e a senha para a pessoa.');
+        if (input_bool('enviar_email')) {
+            $enviado = BoasVindas::enviar($d, $d['senha']);
+            flash($enviado
+                ? 'Acesso criado e e-mail de boas-vindas enviado para ' . $d['email'] . '.'
+                : 'Acesso criado, mas o e-mail não foi enviado. Passe o e-mail e a senha inicial para a pessoa.', $enviado ? 'ok' : 'erro');
+        } else {
+            flash('Acesso criado. Passe o e-mail e a senha inicial: no 1º login a pessoa cria a própria senha.');
+        }
         $this->redirect('usuarios');
     }
 
@@ -57,7 +64,7 @@ class UsuarioController extends Controller
             return;
         }
         Usuario::atualizar($id, $d['nome'], $d['email'], $d['telefone'] ?: null, $d['senha']);
-        flash('Acesso atualizado.');
+        flash($d['senha'] !== '' ? 'Acesso atualizado. No próximo login a pessoa vai criar uma senha nova.' : 'Acesso atualizado.');
         $this->redirect('usuarios');
     }
 
