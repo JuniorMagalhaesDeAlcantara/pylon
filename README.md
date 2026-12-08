@@ -105,3 +105,32 @@ Central do responsável (`/notificacoes`, item **Avisos** da barra):
 Para criar um aviso que abre uma tela específica: `Notificacao::criarParaResponsaveis($alunoId, $tipo, $titulo, $mensagem, 'caminho/interno')`.
 
 Fora desta sprint: mural de avisos (Sprint 9, usa o tipo `aviso`) e Web Push (Sprint 11).
+
+## Senhas — 1º acesso obrigatório e "Esqueci minha senha"
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_008_senhas.sql`
+(bancos novos já nascem certos pelo `schema.sql`). Contas que já existem **não** são forçadas a trocar.
+
+**Troca obrigatória no 1º acesso**
+- O admin continua criando os acessos em `/usuarios` com uma senha inicial. Ela é provisória (`usuarios.trocar_senha = 1`).
+- No login, a pessoa cai em `/senha/trocar` e **nenhuma outra tela abre** até criar a própria senha (a barreira fica em `Auth::requireLogin()`, que todas as telas já usam).
+- A nova senha precisa ter 8+ caracteres, ser confirmada e ser diferente da provisória.
+- Se o admin definir uma senha nova na edição do acesso, a troca volta a ser obrigatória. A lista de acessos mostra "Aguardando 1º acesso".
+
+**Esqueci minha senha** (`/senha/esqueci`, link na tela de login)
+- A pessoa informa o e-mail e recebe um link (`/senha/redefinir?t=...`) que vale **1 hora e 1 uso**. No banco fica só o hash do token (`senha_resets`).
+- A resposta é sempre a mesma, exista ou não o e-mail (não revela quem está cadastrado). Máximo de 3 pedidos por conta por hora.
+- Ao trocar a senha (por aqui ou na troca obrigatória), todos os links pendentes da conta deixam de valer.
+- Configure no `.env`: `APP_URL` (obrigatório em produção, o link do e-mail usa só ele) e `MAIL_FROM` (conta de e-mail do domínio criada no cPanel).
+- **Local** (`APP_ENV=local`): nada é enviado; o e-mail com o link é gravado em `storage/logs/mail.log`.
+
+## E-mail de boas-vindas
+
+Ao criar um acesso em `/usuarios`, a opção **Enviar e-mail de boas-vindas** (marcada por padrão) manda para a pessoa:
+o que é o Pylon (texto diferente para responsável e professor), o endereço, o e-mail e a senha provisória,
+como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no celular:
+**Android** pela página de download do APK (`APP_DOWNLOAD_URL`) e **iPhone** pelo Safari → Compartilhar → Adicionar à Tela de Início.
+
+- Configure no `.env`: `APP_URL`, `MAIL_FROM`, `APP_INSTITUICAO` e `APP_DOWNLOAD_URL`. Sem `APP_DOWNLOAD_URL`, o trecho do Android ensina a instalar pelo Chrome (⋮ → Instalar app).
+- Textos: `app/views/emails/_conteudo.php` (o HTML e o texto puro usam a mesma lista, então é só editar ali).
+- **Local:** nada é enviado; o texto vai para `storage/logs/mail.log` e o HTML para `storage/logs/mail-*.html` (abra no navegador para ver como ficou).

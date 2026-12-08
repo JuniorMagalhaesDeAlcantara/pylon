@@ -18,6 +18,7 @@ CREATE TABLE usuarios (
   nome          VARCHAR(120)  NOT NULL,
   email         VARCHAR(150)  NOT NULL UNIQUE,
   senha_hash    VARCHAR(255)  NOT NULL,
+  trocar_senha  TINYINT(1)    NOT NULL DEFAULT 0,   -- 1 = obrigado a trocar no próximo login
   tipo          ENUM('admin','professor','responsavel') NOT NULL,
   telefone      VARCHAR(20)   NULL,
   foto          VARCHAR(255)  NULL,
@@ -26,6 +27,20 @@ CREATE TABLE usuarios (
   created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_usuarios_tipo (tipo)
+) ENGINE=InnoDB;
+
+-- Links de "Esqueci minha senha" (só o hash do token; 1 hora, 1 uso)
+CREATE TABLE senha_resets (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id  INT UNSIGNED NOT NULL,
+  token_hash  CHAR(64)     NOT NULL,
+  expira_em   DATETIME     NOT NULL,
+  usado_em    DATETIME     NULL,
+  ip          VARCHAR(45)  NULL,
+  created_at  DATETIME     NOT NULL,
+  UNIQUE KEY uq_sr_token (token_hash),
+  INDEX idx_sr_usuario (usuario_id, created_at),
+  CONSTRAINT fk_sr_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------

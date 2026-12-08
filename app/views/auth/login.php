@@ -1,12 +1,10 @@
+<?php $flash = flash_pull(); ?>
 <main class="login">
-    <div class="login-brand">
-        <?php $logoSize = 84; include dirname(__DIR__) . '/layouts/_logo.php'; ?>
-        <h1>Pylon</h1>
-        <p>Aproximando pais, protegendo passos. ✨</p>
-    </div>
+    <?php include __DIR__ . '/_marca.php'; ?>
 
     <form method="post" action="<?= url('login') ?>" class="card">
         <?= csrf_field() ?>
+        <?php if ($flash): ?><div class="flash <?= $flash['type'] === 'erro' ? 'flash-erro' : 'flash-ok' ?>" role="status"><?= e($flash['msg']) ?></div><?php endif; ?>
         <?php if ($erro): ?><div class="alert"><?= e($erro) ?></div><?php endif; ?>
 
         <label for="email">E-mail</label>
@@ -16,5 +14,6 @@
         <input id="senha" name="senha" type="password" required autocomplete="current-password">
 
         <button class="btn" type="submit">Entrar 👋</button>
+        <a class="login-link" href="<?= url('senha/esqueci') ?>">Esqueci minha senha</a>
     </form>
 </main>

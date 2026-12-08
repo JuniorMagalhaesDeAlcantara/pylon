@@ -6,6 +6,13 @@ return [
     'GET /login'       => 'AuthController@loginForm',
     'POST /login'      => 'AuthController@login',
     'POST /logout'     => 'AuthController@logout',
+    // Senhas: troca obrigatória do 1º acesso + "esqueci minha senha" (link por e-mail)
+    'GET /senha/trocar'      => 'SenhaController@trocarForm',
+    'POST /senha/trocar'     => 'SenhaController@trocar',
+    'GET /senha/esqueci'     => 'SenhaController@esqueciForm',
+    'POST /senha/esqueci'    => 'SenhaController@esqueci',
+    'GET /senha/redefinir'   => 'SenhaController@redefinirForm',   // ?t=token
+    'POST /senha/redefinir'  => 'SenhaController@redefinir',
     'GET /alunos'      => 'AlunoController@index',
     'GET /alunos/{id}' => 'AlunoController@show',
 
@@ -75,6 +82,18 @@ return [
     'GET /notificacoes/preferencias'  => 'NotificacaoController@preferencias',
     'POST /notificacoes/preferencias' => 'NotificacaoController@salvarPreferencias',
     'POST /notificacoes/{id}/abrir'   => 'NotificacaoController@abrir',
+    // ---- Sprint 9: mural (feed) + agenda ----
+    'GET /mural'                => 'FeedController@index',
+    'GET /mural/mais'           => 'FeedController@mais',
+    'GET /mural/novas'          => 'FeedController@novas',
+    'GET /mural/contagem'       => 'FeedController@contagem',
+    'GET /mural/agenda'         => 'FeedController@agenda',
+    'GET /mural/novo'           => 'FeedController@create',   // admin e professor
+    'POST /mural'               => 'FeedController@store',
+    'GET /mural/{id}'           => 'FeedController@show',
+    'POST /mural/{id}/curtir'   => 'FeedController@curtir',
+    'POST /mural/{id}/fixar'    => 'FeedController@fixar',    // admin
+    'POST /mural/{id}/apagar'   => 'FeedController@apagar',   // admin ou professor autor
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

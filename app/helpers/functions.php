@@ -140,3 +140,33 @@ function estado_texto(array $e, bool $hoje = true, bool $interno = true): string
         default    => $hoje ? 'Ainda não chegou hoje' : 'Sem registro neste dia',
     };
 }
+
+// ---------- Senhas ----------
+
+/** Valida a senha nova + confirmação. Devolve a mensagem de erro ou null se estiver ok. */
+function senha_invalida(string $senha, string $confirma): ?string
+{
+    if (mb_strlen($senha) < 8) {
+        return 'A senha precisa ter pelo menos 8 caracteres.';
+    }
+    if (strlen($senha) > 72) { // limite do bcrypt (em bytes)
+        return 'A senha pode ter no máximo 72 caracteres.';
+    }
+    if ($senha !== $confirma) {
+        return 'As duas senhas não são iguais.';
+    }
+    return null;
+}
+
+/**
+ * Link completo (https://dominio/...) para ir no e-mail.
+ * Em produção usa SÓ o APP_URL do .env (nunca o Host da requisição, que pode ser forjado).
+ */
+function url_absoluta(string $path): ?string
+{
+    $base = rtrim((string) env('APP_URL', ''), '/');
+    if ($base === '' && env('APP_ENV') === 'local' && !empty($_SERVER['HTTP_HOST'])) {
+        $base = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'];
+    }
+    return $base === '' ? null : $base . url($path);
+}
