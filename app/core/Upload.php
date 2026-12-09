@@ -54,6 +54,7 @@ class Upload
         return BASE_PATH . '/storage/receitas';
     }
 
+<<<<<<< HEAD
     /** @return array{0: ?array, 1: ?string} [['arquivo' => ..., 'nome' => original] | null, erro | null] */
     public static function receita(?array $file): array
     {
@@ -65,26 +66,46 @@ class Upload
      * @return array{0: ?array, 1: ?string} Sem arquivo enviado devolve [null, null].
      */
     private static function documento(?array $file, string $dir, string $oque, bool $aceitaPdf): array
+=======
+    /**
+     * Valida pelo conteúdo do arquivo (não pelo nome) e grava com nome aleatório.
+     * @return array{0: ?array, 1: ?string} [['arquivo' => ..., 'nome' => original] | null, erro | null]
+     *         Sem arquivo enviado devolve [null, null].
+     */
+    public static function receita(?array $file): array
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
     {
         if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             return [null, null];
         }
         if (in_array($file['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
             || $file['size'] > self::RECEITA_MAX_MB * 1024 * 1024) {
+<<<<<<< HEAD
             return [null, 'Tamanho máximo para ' . $oque . ': ' . self::RECEITA_MAX_MB . ' MB.'];
         }
         if ($file['error'] !== UPLOAD_ERR_OK) {
             return [null, 'Não foi possível enviar ' . $oque . ' (erro ' . (int) $file['error'] . ').'];
+=======
+            return [null, 'A receita deve ter no máximo ' . self::RECEITA_MAX_MB . ' MB.'];
+        }
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            return [null, 'Não foi possível enviar a receita (erro ' . (int) $file['error'] . ').'];
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
         }
 
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']) ?: '';
         $ext = self::RECEITA_MIMES[$mime] ?? null;
         $valido = match ($ext) {
+<<<<<<< HEAD
             'pdf'   => $aceitaPdf && file_get_contents($file['tmp_name'], false, null, 0, 5) === '%PDF-',
+=======
+            'pdf'   => file_get_contents($file['tmp_name'], false, null, 0, 5) === '%PDF-',
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
             null    => false,
             default => (bool) @getimagesize($file['tmp_name']),
         };
         if (!$valido) {
+<<<<<<< HEAD
             return [null, 'Formato não aceito para ' . $oque . ': use JPG, PNG, WebP' . ($aceitaPdf ? ' ou PDF.' : '.')];
         }
 
@@ -96,6 +117,20 @@ class Upload
             return [null, 'Falha ao gravar ' . $oque . '.'];
         }
         $original = mb_substr(preg_replace('/[^\p{L}\p{N} ._()-]/u', '', basename((string) $file['name'])) ?: "arquivo.$ext", 0, 150);
+=======
+            return [null, 'A receita precisa ser uma foto (JPG, PNG, WebP) ou um PDF.'];
+        }
+
+        $dir = self::dirReceitas();
+        if (!is_dir($dir) && !mkdir($dir, 0750, true)) {
+            return [null, 'Pasta de receitas indisponível.'];
+        }
+        $arquivo = bin2hex(random_bytes(16)) . '.' . $ext;
+        if (!move_uploaded_file($file['tmp_name'], "$dir/$arquivo")) {
+            return [null, 'Falha ao gravar a receita.'];
+        }
+        $original = mb_substr(preg_replace('/[^\p{L}\p{N} ._()-]/u', '', basename((string) $file['name'])) ?: "receita.$ext", 0, 150);
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
         return [['arquivo' => $arquivo, 'nome' => $original], null];
     }
 
@@ -106,6 +141,7 @@ class Upload
         }
     }
 
+<<<<<<< HEAD
     // ---------- ocorrências (fotos e assinatura), também FORA de public/ ----------
 
     public const OC_MAX_FOTOS = 3;
@@ -175,6 +211,8 @@ class Upload
         }
     }
 
+=======
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
     public static function apagar(?string $nome, string $sub): void
     {
         // basename() impede "../" vindo de dado corrompido

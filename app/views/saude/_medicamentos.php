@@ -17,7 +17,11 @@ if (!$medicamentos && !$doses && !$interno) { return; } // responsável sem rem�
             <?php if (!empty($m['receita_arquivo'])): ?>
             <a class="badge" href="<?= url('medicamentos/' . (int) $m['id'] . '/receita') ?>" target="_blank" rel="noopener">📄 Receita</a>
             <?php elseif ($interno): ?>
+<<<<<<< HEAD
             <span class="badge off">Sem receita</span>
+=======
+            <span class="badge red">Sem receita</span>
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
             <?php endif; ?>
         </div>
         <?php endforeach; ?>

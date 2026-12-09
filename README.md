@@ -134,12 +134,17 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - Configure no `.env`: `APP_URL`, `MAIL_FROM`, `APP_INSTITUICAO` e `APP_DOWNLOAD_URL`. Sem `APP_DOWNLOAD_URL`, o trecho do Android ensina a instalar pelo Chrome (⋮ → Instalar app).
 - Textos: `app/views/emails/_conteudo.php` (o HTML e o texto puro usam a mesma lista, então é só editar ali).
 - **Local:** nada é enviado; o texto vai para `storage/logs/mail.log` e o HTML para `storage/logs/mail-*.html` (abra no navegador para ver como ficou).
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
 
 ## Receita médica nos medicamentos
 
 **Migração (uma vez, no banco existente):** rode `database/migracao_009_receitas.sql`
 (bancos novos já nascem certos pelo `schema.sql`).
 
+<<<<<<< HEAD
 - A **receita é opcional**: foto (JPG, PNG, WebP) ou PDF, até 8 MB. Pelo celular dá para fotografar na hora.
 - O arquivo é validado pelo **conteúdo** (não pela extensão) e gravado com nome aleatório em `storage/receitas/`, **fora da pasta `public/`**: não existe link direto para ele.
 - Abre só por `GET /medicamentos/{id}/receita`, para quem pode ver o aluno (`AccessControl`): admin, professor da turma e o responsável da criança. Qualquer outro recebe 404.
@@ -160,3 +165,14 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - A lista tem o filtro **Aguardando ciente** e períodos de até 5 anos. O admin continua vendo e imprimindo ocorrências de alunos inativos.
 - **Guarda de 5 anos:** o sistema não apaga ocorrências, fotos nem cientes. Faça backup do banco **e** de `storage/ocorrencias/` e `storage/receitas/`, e guarde as folhas assinadas. Nunca apague essas pastas num deploy.
 - `public/.user.ini` passou `post_max_size` para 30 MB.
+=======
+- No cadastro de um medicamento novo, a **receita é obrigatória**: foto (JPG, PNG, WebP) ou PDF, até 8 MB. Pelo celular dá para fotografar na hora.
+- O arquivo é validado pelo **conteúdo** (não pela extensão) e gravado com nome aleatório em `storage/receitas/`, **fora da pasta `public/`**: não existe link direto para ele.
+- Abre só por `GET /medicamentos/{id}/receita`, para quem pode ver o aluno (`AccessControl`): admin, professor da turma e o responsável da criança. Qualquer outro recebe 404.
+- Na edição, a receita é opcional: enviar um arquivo novo substitui o anterior (o antigo é apagado). Fica registrado quem enviou e quando.
+- Medicamentos cadastrados antes da migração aparecem com o selo **"Sem receita"** para a equipe; é só editar e anexar.
+- `public/.user.ini` sobe o limite de upload do PHP para 10 MB (a HostGator lê esse arquivo). Em XAMPP/WAMP local, ajuste `upload_max_filesize` e `post_max_size` no `php.ini` se precisar.
+- **Backup:** as receitas ficam só em `storage/receitas/`. Inclua essa pasta no backup junto com o banco.
+=======
+>>>>>>> 97805b77414bebb6bccd0c3bd7a219ecf39f8093
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793

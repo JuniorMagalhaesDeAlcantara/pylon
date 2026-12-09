@@ -6,5 +6,8 @@ vendor/
 Thumbs.db
 storage/receitas/*
 !storage/receitas/.htaccess
+<<<<<<< HEAD
 storage/ocorrencias/*
 !storage/ocorrencias/.htaccess
+=======
+>>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
