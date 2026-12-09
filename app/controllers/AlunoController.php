@@ -74,8 +74,8 @@ class AlunoController extends Controller
             return;
         }
         $id = Aluno::criar($d);
-        flash('Aluno cadastrado. Agora vincule os responsáveis e autorizados.');
-        $this->redirect("alunos/$id/editar");
+        flash('Aluno cadastrado. Falta o passo 2: quem cuida e quem busca.');
+        $this->redirect("alunos/$id/editar#vinculos");
     }
 
     public function edit(int $id): void
@@ -139,7 +139,7 @@ class AlunoController extends Controller
             $this->redirect("alunos/$id/editar#vinculos");
         }
         try {
-            Aluno::vincular($id, $pessoaId, (bool) input_bool('is_responsavel'), (bool) input_bool('pode_buscar'));
+            Aluno::vincular($id, $pessoaId, ...Aluno::papel(input_str('papel', 20)));
             flash('Vínculo criado.');
         } catch (PDOException $e) {
             if ($e->getCode() !== '23000') {
@@ -154,7 +154,7 @@ class AlunoController extends Controller
     {
         Auth::requireRole('admin');
         csrf_check();
-        $ok = Aluno::atualizarVinculo($id, $vinculo, (bool) input_bool('is_responsavel'), (bool) input_bool('pode_buscar'));
+        $ok = Aluno::atualizarVinculo($id, $vinculo, ...Aluno::papel(input_str('papel', 20)));
         flash($ok ? 'Vínculo atualizado.' : 'Vínculo não encontrado.', $ok ? 'ok' : 'erro');
         $this->redirect("alunos/$id/editar#vinculos");
     }

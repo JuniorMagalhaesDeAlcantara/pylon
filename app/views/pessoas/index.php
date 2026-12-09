@@ -1,7 +1,8 @@
+<a class="back" href="<?= url('cadastros') ?>">‹ Cadastros</a>
 <div class="head">
     <div>
-        <h2 class="title">Pessoas</h2>
-        <p class="sub"><?= count($pessoas) ?> registro(s) · responsáveis e autorizados</p>
+        <h2 class="title">Famílias</h2>
+        <p class="sub"><?= count($pessoas) ?> pessoa(s) · pais e autorizados a buscar</p>
     </div>
     <a class="btn inline" href="<?= url('pessoas/novo') ?>">+ Nova</a>
 </div>

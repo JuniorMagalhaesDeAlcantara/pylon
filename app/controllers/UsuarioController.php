@@ -1,7 +1,10 @@
 <?php
 declare(strict_types=1);
 
-/** Contas de professor e responsável. O admin continua sendo criado só pelo seed. */
+/**
+ * Equipe e logins (somente admin). Cria administradores e professores; o login de responsável é criado
+ * em "Famílias", para já nascer ligado à pessoa. Ninguém desativa o próprio acesso (sempre sobra um admin).
+ */
 class UsuarioController extends Controller
 {
     public function index(): void
@@ -20,7 +23,7 @@ class UsuarioController extends Controller
     {
         Auth::requireRole('admin');
         $this->view('usuarios/form', [
-            'u' => ['id' => null, 'nome' => '', 'email' => '', 'telefone' => '', 'tipo' => (string) ($_GET['tipo'] ?? 'professor'), 'enviar_email' => 1],
+            'u' => ['id' => null, 'nome' => '', 'email' => '', 'telefone' => '', 'tipo' => in_array($_GET['tipo'] ?? '', Usuario::TIPOS_EQUIPE, true) ? $_GET['tipo'] : '', 'enviar_email' => 1],
             'erros' => [],
         ]);
     }
@@ -50,7 +53,7 @@ class UsuarioController extends Controller
     {
         Auth::requireRole('admin');
         $u = Usuario::buscar($id) ?? Controller::renderError(404);
-        $this->view('usuarios/form', ['u' => $u, 'erros' => []]);
+        $this->view('usuarios/form', ['u' => $u, 'erros' => [], 'souEu' => $id === (int) Auth::user()['id']]);
     }
 
     public function update(int $id): void
@@ -60,7 +63,7 @@ class UsuarioController extends Controller
         $atual = Usuario::buscar($id) ?? Controller::renderError(404);
         [$d, $erros] = $this->validar($id);
         if ($erros) {
-            $this->view('usuarios/form', ['u' => $d + ['id' => $id, 'tipo' => $atual['tipo'], 'ativo' => $atual['ativo']], 'erros' => $erros]);
+            $this->view('usuarios/form', ['u' => $d + ['id' => $id, 'tipo' => $atual['tipo'], 'ativo' => $atual['ativo']], 'erros' => $erros, 'souEu' => $id === (int) Auth::user()['id']]);
             return;
         }
         Usuario::atualizar($id, $d['nome'], $d['email'], $d['telefone'] ?: null, $d['senha']);
@@ -73,6 +76,10 @@ class UsuarioController extends Controller
         Auth::requireRole('admin');
         csrf_check();
         $u = Usuario::buscar($id) ?? Controller::renderError(404);
+        if ($id === (int) Auth::user()['id']) {
+            flash('Você não pode desativar o seu próprio acesso.', 'erro');
+            $this->redirect("usuarios/$id/editar");
+        }
         Usuario::setAtivo($id, !$u['ativo']);
         flash($u['ativo'] ? 'Acesso desativado: a pessoa não consegue mais entrar.' : 'Acesso reativado.');
         $this->redirect('usuarios');
@@ -97,8 +104,8 @@ class UsuarioController extends Controller
         } elseif (Usuario::emailEmUso($d['email'], $id)) {
             $erros['email'] = 'Esse e-mail já está em uso.';
         }
-        if ($id === null && !isset(Usuario::TIPOS[$d['tipo']])) {
-            $erros['tipo'] = 'Escolha o tipo de acesso.';
+        if ($id === null && !in_array($d['tipo'], Usuario::TIPOS_EQUIPE, true)) {
+            $erros['tipo'] = 'Escolha o perfil.';
         }
         if ($id === null && mb_strlen($d['senha']) < 8) {
             $erros['senha'] = 'A senha precisa ter pelo menos 8 caracteres.';

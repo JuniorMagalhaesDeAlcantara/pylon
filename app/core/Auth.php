@@ -63,6 +63,14 @@ class Auth
             header('Location: ' . url('login'));
             exit;
         }
+        // Acesso desativado (inclusive de admin) perde a sessão que já estava aberta.
+        $st = Database::pdo()->prepare('SELECT ativo FROM usuarios WHERE id = ?');
+        $st->execute([$user['id']]);
+        if ((int) $st->fetchColumn() !== 1) {
+            self::logout();
+            header('Location: ' . url('login'));
+            exit;
+        }
         // Primeiro acesso (ou senha redefinida pelo admin): nenhuma tela abre antes da troca.
         if (self::precisaTrocarSenha()) {
             header('Location: ' . url('senha/trocar'));

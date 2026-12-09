@@ -2,7 +2,7 @@
 $id = (int) $pessoa['id'];
 $conteudoQr = Pessoa::QR_PREFIXO . $pessoa['qr_code_hash'];
 ?>
-<a class="back" href="<?= url('pessoas') ?>">‹ Pessoas</a>
+<a class="back" href="<?= url('pessoas') ?>">‹ Famílias</a>
 <div class="head" style="align-items:center">
     <div>
         <h2 class="title"><?= e($pessoa['nome']) ?></h2>
@@ -42,7 +42,7 @@ $conteudoQr = Pessoa::QR_PREFIXO . $pessoa['qr_code_hash'];
 <div class="card">
     <h3>Alunos vinculados</h3>
     <?php if (!$alunos): ?>
-        <p class="hint">Nenhum vínculo. Vincule pela tela do aluno.</p>
+        <p class="hint">Nenhuma criança ligada. Abra o aluno e use “Quem cuida e quem busca”.</p>
     <?php else: ?>
     <div class="list" style="padding:0;box-shadow:none">
         <?php foreach ($alunos as $a): ?>

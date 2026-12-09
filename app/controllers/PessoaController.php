@@ -45,7 +45,7 @@ class PessoaController extends Controller
             }
             $id = Pessoa::criar($d);
             if ($aluno) {
-                Aluno::vincular((int) $aluno['id'], $id, (bool) input_bool('is_responsavel'), (bool) input_bool('pode_buscar'));
+                Aluno::vincular((int) $aluno['id'], $id, ...Aluno::papel(input_str('papel', 20)));
             }
             $pdo->commit();
         } catch (Throwable $e) {
@@ -53,8 +53,8 @@ class PessoaController extends Controller
             throw $e;
         }
 
-        flash('Pessoa cadastrada. O QR Code já foi gerado.');
-        $this->redirect($aluno ? 'alunos/' . $aluno['id'] . '/editar' : "pessoas/$id");
+        $this->avisarCadastro('Pessoa cadastrada e QR Code gerado.', $d['nome'], $login);
+        $this->redirect($aluno ? 'alunos/' . $aluno['id'] . '/editar#vinculos' : "pessoas/$id");
     }
 
     public function edit(int $id): void
@@ -87,7 +87,7 @@ class PessoaController extends Controller
             $pdo->rollBack();
             throw $e;
         }
-        flash('Cadastro atualizado.');
+        $this->avisarCadastro('Cadastro atualizado.', $d['nome'], $login);
         $this->redirect("pessoas/$id");
     }
 
@@ -132,6 +132,19 @@ class PessoaController extends Controller
 
     // ---------- internos ----------
 
+    /** Mensagem final; se um login foi criado, manda o e-mail de boas-vindas quando pedido. */
+    private function avisarCadastro(string $msg, string $nome, array $login): void
+    {
+        if (!$login || !input_bool('enviar_email')) {
+            flash($login ? "$msg Passe o e-mail e a senha provisória para a pessoa." : $msg);
+            return;
+        }
+        $enviado = BoasVindas::enviar(['nome' => $nome, 'email' => $login['email'], 'tipo' => 'responsavel'], $login['senha']);
+        flash($enviado
+            ? "$msg E-mail de boas-vindas enviado para {$login['email']}."
+            : "$msg O e-mail não foi enviado: passe o login e a senha provisória.", $enviado ? 'ok' : 'erro');
+    }
+
     private function form(array $pessoa, ?array $aluno, array $erros, array $login): void
     {
         $this->view('pessoas/form', [
@@ -164,11 +177,18 @@ class PessoaController extends Controller
         }
 
         $login = [];
-        $usuarioId = (int) ($_POST['usuario_id'] ?? 0);
+        $modo = input_str('modo_login', 10);   // nenhum | novo | existente
+        $usuarioId = $modo === 'existente' ? (int) ($_POST['usuario_id'] ?? 0) : 0;
         $novoEmail = mb_strtolower(input_str('novo_email', 150));
         $novaSenha = (string) ($_POST['nova_senha'] ?? '');
 
-        if ($novoEmail !== '' || $novaSenha !== '') {
+        if ($modo === 'existente' && $usuarioId <= 0) {
+            $erros['usuario_id'] = 'Escolha o login.';
+        } elseif (!in_array($modo, ['nenhum', 'novo', 'existente'], true)) {
+            $erros['modo_login'] = 'Escolha como fica o acesso ao app.';
+        }
+
+        if ($modo === 'novo') {
             // Criar um login novo junto com a pessoa.
             if (!filter_var($novoEmail, FILTER_VALIDATE_EMAIL)) {
                 $erros['novo_email'] = 'E-mail inválido.';

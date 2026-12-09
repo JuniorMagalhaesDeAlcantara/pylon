@@ -1,10 +1,13 @@
 <?php
 declare(strict_types=1);
 
-/** Contas de login de professores e responsáveis (o admin é criado pelo seed). */
+/** Contas de login: administradores, professores e responsáveis. */
 class Usuario
 {
-    public const TIPOS = ['professor' => 'Professor(a)', 'responsavel' => 'Responsável'];
+    public const TIPOS = ['admin' => 'Administrador(a)', 'professor' => 'Professor(a)', 'responsavel' => 'Responsável'];
+
+    /** Perfis criados na tela "Equipe e logins". Responsável nasce junto do cadastro em "Famílias". */
+    public const TIPOS_EQUIPE = ['admin', 'professor'];
 
     public static function listar(string $tipo = '', bool $inativos = false): array
     {
@@ -12,7 +15,7 @@ class Usuario
                        (SELECT COUNT(*) FROM professor_turma pt WHERE pt.usuario_id = u.id) AS turmas,
                        (SELECT p.nome FROM pessoas p WHERE p.usuario_id = u.id LIMIT 1) AS pessoa
                   FROM usuarios u
-                 WHERE u.tipo <> 'admin' AND u.ativo = ?";
+                 WHERE u.ativo = ?";
         $args = [$inativos ? 0 : 1];
         if (isset(self::TIPOS[$tipo])) {
             $sql .= ' AND u.tipo = ?';
@@ -23,10 +26,9 @@ class Usuario
         return $st->fetchAll();
     }
 
-    /** Só não-admin: esta tela não edita administradores. */
     public static function buscar(int $id): ?array
     {
-        $st = Database::pdo()->prepare("SELECT * FROM usuarios WHERE id = ? AND tipo <> 'admin'");
+        $st = Database::pdo()->prepare("SELECT * FROM usuarios WHERE id = ?");
         $st->execute([$id]);
         return $st->fetch() ?: null;
     }
@@ -117,6 +119,6 @@ class Usuario
 
     public static function setAtivo(int $id, bool $ativo): void
     {
-        Database::pdo()->prepare("UPDATE usuarios SET ativo = ? WHERE id = ? AND tipo <> 'admin'")->execute([(int) $ativo, $id]);
+        Database::pdo()->prepare("UPDATE usuarios SET ativo = ? WHERE id = ?")->execute([(int) $ativo, $id]);
     }
 }

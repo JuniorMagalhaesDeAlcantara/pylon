@@ -45,6 +45,6 @@ $rotulo = ['admin' => 'Administração', 'professor' => 'Professor(a)', 'respons
         <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('rotina') ?>"><span class="ico b">🍽️</span>Rotina<small>Registro do dia</small></a><?php endif; ?>
         <a class="tile" href="<?= url('saude') ?>"><span class="ico c">🚨</span>Saúde / Ocorrência<small>Ocorrências e remédios</small></a>
         <a class="tile" href="<?= url('alunos') ?>"><span class="ico b">🧒</span>Alunos<small>Fichas e turmas</small></a>
-        <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('cadastros') ?>"><span class="ico d">🗂️</span>Cadastros<small>Turmas e pessoas</small></a><?php endif; ?>
+        <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('cadastros') ?>"><span class="ico d">🗂️</span>Cadastros<small>Alunos, famílias e equipe</small></a><?php endif; ?>
     </div>
 <?php endif; ?>

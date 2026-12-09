@@ -1,3 +1,4 @@
+<a class="back" href="<?= url('cadastros') ?>">‹ Cadastros</a>
 <div class="head">
     <div>
         <h2 class="title">Turmas</h2>

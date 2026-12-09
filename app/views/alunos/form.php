@@ -4,6 +4,8 @@ $id = (int) ($aluno['id'] ?? 0);
 ?>
 <a class="back" href="<?= url('alunos') ?>">‹ Alunos</a>
 <h2 class="title"><?= $novo ? 'Novo aluno' : e($aluno['nome']) ?></h2>
+<?php if ($novo): ?><p class="sub">Passo 1 de 2: dados da criança. Depois, quem cuida e quem busca.</p><?php endif; ?>
+<?php if (!$novo && !$vinculos): ?><a class="tip warn" href="#vinculos"><span>⚠️</span><span class="grow"><strong>Falta ligar um responsável</strong><small>Sem isso ninguém da família vê esta criança.</small></span><span class="chev">›</span></a><?php endif; ?>
 <?php if (!$novo && !$aluno['ativo']): ?><p class="sub"><span class="badge off">Inativo</span></p><?php endif; ?>
 
 <form method="post" enctype="multipart/form-data" action="<?= url($novo ? 'alunos' : "alunos/$id") ?>" class="card">
@@ -41,65 +43,69 @@ $id = (int) ($aluno['id'] ?? 0);
     </div>
     <?php if (!$turmas): ?><p class="hint">Cadastre uma <a href="<?= url('turmas/novo') ?>"><u>turma</u></a> primeiro.</p><?php endif; ?>
 
-    <label for="foto"><?= $novo || !$aluno['foto'] ? 'Foto (opcional)' : 'Trocar foto' ?></label>
+    <label for="foto"><?= $novo || !$aluno['foto'] ? 'Foto <em>opcional</em>' : 'Trocar foto <em>opcional</em>' ?></label>
     <input id="foto" type="file" name="foto" accept="image/jpeg,image/png,image/webp">
     <?= field_err($erros, 'foto') ?>
     <p class="hint">JPG, PNG ou WebP, até 3 MB.</p>
 
-    <label for="obs">Observações (alergias, cuidados…)</label>
+    <label for="obs">Alergias e cuidados <em>opcional</em></label>
     <textarea id="obs" name="observacoes" maxlength="2000"><?= e($aluno['observacoes'] ?? '') ?></textarea>
 
-    <button class="btn" type="submit"><?= $novo ? 'Cadastrar aluno' : 'Salvar alterações' ?></button>
+    <button class="btn" type="submit"><?= $novo ? 'Salvar e continuar' : 'Salvar alterações' ?></button>
 </form>
 
 <?php if (!$novo): ?>
 <div class="card" id="vinculos">
-    <h3>Responsáveis e autorizados</h3>
-    <p class="hint" style="margin-bottom:6px">Responsável legal sempre pode buscar. A avó, por exemplo, entra só como "pode buscar".</p>
+    <h3>Quem cuida e quem busca</h3>
+    <p class="hint" style="margin-top:0">Pai e mãe: <b>Responsável</b>. Avó ou tio que só vêm buscar: <b>Só pode buscar</b>.</p>
 
-    <?php if (!$vinculos): ?>
-        <p class="hint">Ninguém vinculado ainda.</p>
-    <?php endif; ?>
+    <?php if (!$vinculos): ?><p class="hint">Ninguém ligado a esta criança ainda.</p><?php endif; ?>
     <?php foreach ($vinculos as $v): ?>
+    <?php $papel = $v['is_responsavel'] ? 'responsavel' : ($v['pode_buscar'] ? 'buscar' : 'contato'); ?>
     <div class="vinc">
         <div class="vinc-top">
             <?= avatar($v['nome'], null, 'pessoas') ?>
             <span class="grow">
                 <a href="<?= url('pessoas/' . (int) $v['pessoa_id']) ?>"><strong><?= e($v['nome']) ?></strong></a>
-                <small><?= e($v['parentesco'] ?: '—') ?><?= $v['telefone'] ? ' · ' . e($v['telefone']) : '' ?><?= $v['ativo'] ? '' : ' · pessoa inativa' ?></small>
+                <small><?= e($v['parentesco'] ?: '—') ?><?= $v['telefone'] ? ' · ' . e($v['telefone']) : '' ?><?= $v['usuario_id'] ? ' · com login' : ' · sem login' ?><?= $v['ativo'] ? '' : ' · inativa' ?></small>
             </span>
-            <form method="post" action="<?= url("alunos/$id/vinculos/" . (int) $v['vinculo_id'] . '/remover') ?>"
-                  onsubmit="return confirm('Remover o vínculo com <?= e(addslashes($v['nome'])) ?>?')">
-                <?= csrf_field() ?>
-                <button class="btn-sm danger" type="submit">Remover</button>
-            </form>
         </div>
-        <form class="flags" method="post" action="<?= url("alunos/$id/vinculos/" . (int) $v['vinculo_id']) ?>">
+        <form class="vinc-papel" method="post" action="<?= url("alunos/$id/vinculos/" . (int) $v['vinculo_id']) ?>">
             <?= csrf_field() ?>
-            <label class="check"><input type="checkbox" name="is_responsavel" value="1" <?= checked($v['is_responsavel']) ?>> Responsável</label>
-            <label class="check"><input type="checkbox" name="pode_buscar" value="1" <?= checked($v['pode_buscar']) ?>> Pode buscar</label>
+            <select name="papel" aria-label="Permissão de <?= e($v['nome']) ?>">
+                <?php foreach (Aluno::PAPEIS_ROTULO as $k => $r): ?><option value="<?= $k ?>" <?= selected($papel === $k) ?>><?= e($r) ?></option><?php endforeach; ?>
+            </select>
             <button class="btn-sm secondary" type="submit">Salvar</button>
+        </form>
+        <form method="post" action="<?= url("alunos/$id/vinculos/" . (int) $v['vinculo_id'] . '/remover') ?>"
+              onsubmit="return confirm('Tirar <?= e(addslashes($v['nome'])) ?> desta criança?')">
+            <?= csrf_field() ?>
+            <button class="link-remover" type="submit">Remover desta criança</button>
         </form>
     </div>
     <?php endforeach; ?>
 
-    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0 4px">
+    <h3 class="add-h">Adicionar alguém</h3>
+    <a class="btn secondary" style="margin-top:0" href="<?= url("pessoas/novo?aluno=$id") ?>">+ Cadastrar pessoa nova</a>
+
+    <?php if ($pessoasDisponiveis): ?>
     <form method="post" action="<?= url("alunos/$id/vinculos") ?>">
         <?= csrf_field() ?>
-        <label for="pessoa">Vincular pessoa já cadastrada</label>
-        <select id="pessoa" name="pessoa_id">
-            <option value="">Escolha…</option>
+        <label for="pessoa">Ou escolher quem já está cadastrado <em>ex.: pai de um irmão</em></label>
+        <select id="pessoa" name="pessoa_id" required>
+            <option value="">Escolha a pessoa…</option>
             <?php foreach ($pessoasDisponiveis as $p): ?>
             <option value="<?= (int) $p['id'] ?>"><?= e($p['nome']) ?><?= $p['parentesco'] ? ' (' . e($p['parentesco']) . ')' : '' ?></option>
             <?php endforeach; ?>
         </select>
-        <label class="check"><input type="checkbox" name="is_responsavel" value="1"> Responsável legal</label>
-        <label class="check"><input type="checkbox" name="pode_buscar" value="1" checked> Pode buscar</label>
-        <div class="actions">
-            <button class="btn-sm" type="submit">Vincular</button>
-            <a class="btn-sm secondary" href="<?= url("pessoas/novo?aluno=$id") ?>">+ Cadastrar pessoa nova</a>
-        </div>
+        <label for="papel">O que essa pessoa é desta criança?</label>
+        <select id="papel" name="papel" required>
+            <option value="">Escolha…</option>
+            <?php foreach (Aluno::PAPEIS_ROTULO as $k => $r): ?><option value="<?= $k ?>"><?= e($r) ?></option><?php endforeach; ?>
+        </select>
+        <div class="actions"><button class="btn-sm" type="submit">Adicionar</button></div>
     </form>
+    <?php endif; ?>
 </div>
 
 <form method="post" action="<?= url("alunos/$id/ativo") ?>" class="card"

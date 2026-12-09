@@ -18,7 +18,7 @@
 
     <label>Professores da turma</label>
     <?php if (!$professores): ?>
-        <p class="hint">Nenhum professor cadastrado ainda. Crie em <a href="<?= url('usuarios/novo?tipo=professor') ?>"><u>Acessos</u></a> e volte aqui.</p>
+        <p class="hint">Nenhum professor cadastrado ainda. Crie em <a href="<?= url('usuarios/novo?tipo=professor') ?>"><u>Equipe e logins</u></a> e volte aqui.</p>
     <?php else: ?>
         <?php foreach ($professores as $p): ?>
         <label class="check">

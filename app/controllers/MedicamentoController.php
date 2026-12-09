@@ -9,11 +9,7 @@ declare(strict_types=1);
  *  POST /medicamentos/{id}/administrar   registra "administrado" ou "não administrado (motivo)"
  * O responsável vê os remédios e o histórico no perfil do filho (somente leitura) e é avisado a cada dose.
  *
-<<<<<<< HEAD
  * Receita médica: opcional (foto ou PDF). Fica em storage/receitas/ (fora de public/)
-=======
- * Receita médica: obrigatória no cadastro (foto ou PDF). Fica em storage/receitas/ (fora de public/)
->>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
  * e só abre por GET /medicamentos/{id}/receita, para quem pode ver o aluno.
  */
 class MedicamentoController extends Controller
@@ -95,13 +91,8 @@ class MedicamentoController extends Controller
         $receita = null;
         if (!$erros) {
             [$receita, $erroReceita] = Upload::receita($_FILES['receita'] ?? null);
-<<<<<<< HEAD
             if ($erroReceita !== null) {
                 $erros['receita'] = $erroReceita;
-=======
-            if ($erroReceita !== null || $receita === null) {
-                $erros['receita'] = $erroReceita ?? 'Anexe a receita médica (foto ou PDF).';
->>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
             }
         }
         if ($erros) {
@@ -110,7 +101,6 @@ class MedicamentoController extends Controller
         }
         try {
             $medId = Medicamento::salvar(null, $id, $d['nome'], $d['dosagem'] ?: null, $d['horario'] ?: null, $d['observacoes'] ?: null);
-<<<<<<< HEAD
             if ($receita !== null) {
                 Medicamento::definirReceita($medId, $receita['arquivo'], $receita['nome'], (int) $user['id']);
             }
@@ -119,14 +109,6 @@ class MedicamentoController extends Controller
             throw $e;
         }
         flash($receita !== null ? 'Medicamento cadastrado com a receita.' : 'Medicamento cadastrado.');
-=======
-            Medicamento::definirReceita($medId, $receita['arquivo'], $receita['nome'], (int) $user['id']);
-        } catch (Throwable $e) {
-            Upload::apagarReceita($receita['arquivo']);   // não deixa arquivo órfão
-            throw $e;
-        }
-        flash('Medicamento cadastrado com a receita.');
->>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
         $this->redirect("medicamentos/aluno/$id");
     }
 

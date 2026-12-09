@@ -86,6 +86,24 @@ class Aluno
         return $st->fetchAll();
     }
 
+    /** Opções da tela => [is_responsavel, pode_buscar]. */
+    public const PAPEIS = [
+        'responsavel' => [true, true],
+        'buscar'      => [false, true],
+        'contato'     => [false, false],
+    ];
+    public const PAPEIS_ROTULO = [
+        'responsavel' => 'Responsável (vê o app e busca)',
+        'buscar'      => 'Só pode buscar',
+        'contato'     => 'Só contato (não busca)',
+    ];
+
+    /** @return array{0: bool, 1: bool} valor desconhecido cai no que dá menos acesso */
+    public static function papel(string $papel): array
+    {
+        return self::PAPEIS[$papel] ?? self::PAPEIS['contato'];
+    }
+
     /** Todo responsável pode buscar (regra do schema). Duplicidade é barrada pela UNIQUE. */
     public static function vincular(int $alunoId, int $pessoaId, bool $responsavel, bool $podeBuscar): void
     {

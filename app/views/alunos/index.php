@@ -1,4 +1,5 @@
 <?php $admin = $filtros !== null; ?>
+<?php if ($admin): ?><a class="back" href="<?= url('cadastros') ?>">‹ Cadastros</a><?php endif; ?>
 <div class="head">
     <div>
         <h2 class="title"><?= $user['tipo'] === 'responsavel' ? 'Meus filhos' : 'Alunos' ?></h2>

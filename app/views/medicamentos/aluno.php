@@ -22,11 +22,7 @@
         <?php if ($m['receita_arquivo']): ?>
         <a class="btn-sm secondary" href="<?= url('medicamentos/' . (int) $m['id'] . '/receita') ?>" target="_blank" rel="noopener">📄 Receita</a>
         <?php else: ?>
-<<<<<<< HEAD
         <span class="badge off" style="align-self:center">Sem receita</span>
-=======
-        <span class="badge red" style="align-self:center">Sem receita</span>
->>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
         <?php endif; ?>
         <?php if ($m['ativo'] && $estado['estado'] !== 'ausente'): ?>
         <a class="btn-sm" href="<?= url('medicamentos/' . (int) $m['id'] . '/administrar?voltar=aluno') ?>">Registrar dose</a>

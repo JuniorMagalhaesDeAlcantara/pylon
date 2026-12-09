@@ -4,6 +4,7 @@
  * Variáveis: $tipo, $endereco, $download, $instituicao
  */
 $resp = $tipo === 'responsavel';
+$adm = $tipo === 'admin';
 
 $intro = $resp
     ? "Você foi cadastrado(a) pela $instituicao no Pylon, o sistema de gestão que a creche usa para manter as famílias por perto. Com ele você acompanha, pelo celular, o dia a dia do seu filho ou da sua filha na creche."
@@ -25,9 +26,21 @@ $recursos = $resp ? [
     ['📅', 'Agenda', 'Reuniões, festas, feriados e eventos da creche.'],
 ];
 
+if ($adm) {
+    $intro = "Você foi cadastrado(a) como administrador(a) do Pylon, o sistema de gestão da $instituicao.";
+    $recursos = [
+        ['🗂️', 'Cadastros', 'Turmas, alunos, famílias e os acessos da equipe.'],
+        ['🚪', 'Portaria e chamada', 'Entradas e saídas por QR Code e a presença do dia.'],
+        ['🩺', 'Saúde', 'Ocorrências, com ciente e impressão, e medicamentos.'],
+        ['📸', 'Mural e agenda', 'Recados, avisos e eventos da creche.'],
+    ];
+}
+
 $privacidade = $resp
     ? 'Você vê somente as informações das crianças ligadas a você. Ninguém de fora tem acesso a elas.'
-    : 'Você vê somente as crianças das turmas ligadas a você.';
+    : ($adm
+        ? 'Seu acesso é total. Não compartilhe a sua senha.'
+        : 'Você vê somente as crianças das turmas ligadas a você.');
 
 $passosAndroid = [
     "No celular, abra o Google Chrome e entre na página de download: $download",
