@@ -6,7 +6,19 @@ class Auth
     public static function start(): void
     {
         session_name('pylon_sess');
+        // App instalado (PWA): a pessoa continua logada por 30 dias sem uso. Pasta própria para as sessões:
+        // em hospedagem compartilhada o limpador de sessões de OUTROS sites apagaria as nossas em ~24 min.
+        $vida = 60 * 60 * 24 * 30;
+        $pasta = BASE_PATH . '/storage/sessions';
+        if (!is_dir($pasta)) {
+            @mkdir($pasta, 0700, true);
+        }
+        if (is_dir($pasta) && is_writable($pasta)) {
+            ini_set('session.save_path', $pasta);
+        }
+        ini_set('session.gc_maxlifetime', (string) $vida);
         session_set_cookie_params([
+            'lifetime' => $vida,
             'httponly' => true,
             'samesite' => 'Lax',
             'secure'   => !empty($_SERVER['HTTPS']),

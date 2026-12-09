@@ -104,7 +104,7 @@ Central do responsável (`/notificacoes`, item **Avisos** da barra):
 
 Para criar um aviso que abre uma tela específica: `Notificacao::criarParaResponsaveis($alunoId, $tipo, $titulo, $mensagem, 'caminho/interno')`.
 
-Fora desta sprint: mural de avisos (Sprint 9, usa o tipo `aviso`) e Web Push (Sprint 11).
+O mural (Sprint 9) usa o tipo `aviso`. O Web Push (avisos no celular) está descrito em **PWA e avisos no celular**, no fim deste arquivo.
 
 ## Senhas — 1º acesso obrigatório e "Esqueci minha senha"
 
@@ -134,17 +134,12 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - Configure no `.env`: `APP_URL`, `MAIL_FROM`, `APP_INSTITUICAO` e `APP_DOWNLOAD_URL`. Sem `APP_DOWNLOAD_URL`, o trecho do Android ensina a instalar pelo Chrome (⋮ → Instalar app).
 - Textos: `app/views/emails/_conteudo.php` (o HTML e o texto puro usam a mesma lista, então é só editar ali).
 - **Local:** nada é enviado; o texto vai para `storage/logs/mail.log` e o HTML para `storage/logs/mail-*.html` (abra no navegador para ver como ficou).
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
->>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
 
 ## Receita médica nos medicamentos
 
 **Migração (uma vez, no banco existente):** rode `database/migracao_009_receitas.sql`
 (bancos novos já nascem certos pelo `schema.sql`).
 
-<<<<<<< HEAD
 - A **receita é opcional**: foto (JPG, PNG, WebP) ou PDF, até 8 MB. Pelo celular dá para fotografar na hora.
 - O arquivo é validado pelo **conteúdo** (não pela extensão) e gravado com nome aleatório em `storage/receitas/`, **fora da pasta `public/`**: não existe link direto para ele.
 - Abre só por `GET /medicamentos/{id}/receita`, para quem pode ver o aluno (`AccessControl`): admin, professor da turma e o responsável da criança. Qualquer outro recebe 404.
@@ -165,17 +160,6 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - A lista tem o filtro **Aguardando ciente** e períodos de até 5 anos. O admin continua vendo e imprimindo ocorrências de alunos inativos.
 - **Guarda de 5 anos:** o sistema não apaga ocorrências, fotos nem cientes. Faça backup do banco **e** de `storage/ocorrencias/` e `storage/receitas/`, e guarde as folhas assinadas. Nunca apague essas pastas num deploy.
 - `public/.user.ini` passou `post_max_size` para 30 MB.
-=======
-- No cadastro de um medicamento novo, a **receita é obrigatória**: foto (JPG, PNG, WebP) ou PDF, até 8 MB. Pelo celular dá para fotografar na hora.
-- O arquivo é validado pelo **conteúdo** (não pela extensão) e gravado com nome aleatório em `storage/receitas/`, **fora da pasta `public/`**: não existe link direto para ele.
-- Abre só por `GET /medicamentos/{id}/receita`, para quem pode ver o aluno (`AccessControl`): admin, professor da turma e o responsável da criança. Qualquer outro recebe 404.
-- Na edição, a receita é opcional: enviar um arquivo novo substitui o anterior (o antigo é apagado). Fica registrado quem enviou e quando.
-- Medicamentos cadastrados antes da migração aparecem com o selo **"Sem receita"** para a equipe; é só editar e anexar.
-- `public/.user.ini` sobe o limite de upload do PHP para 10 MB (a HostGator lê esse arquivo). Em XAMPP/WAMP local, ajuste `upload_max_filesize` e `post_max_size` no `php.ini` se precisar.
-- **Backup:** as receitas ficam só em `storage/receitas/`. Inclua essa pasta no backup junto com o banco.
-=======
->>>>>>> 97805b77414bebb6bccd0c3bd7a219ecf39f8093
->>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
 
 ## Relatórios
 
@@ -207,3 +191,16 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - Não muda a chamada: aparece ao lado do aluno ("📩 Falta avisada") na chamada, na rotina, no perfil e no painel da equipe ("Faltas avisadas hoje").
 - Bloqueia aviso para hoje se a criança já passou pela portaria, e aviso que cruza outro já ativo.
 - O responsável pode cancelar enquanto o período não acabou (o registro fica, marcado como cancelado).
+
+## PWA e avisos no celular (Web Push)
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_012_push.sql`
+(banco novo: importe só o `schema.sql`, que agora já contém as migrações 001 a 012, inclusive o mural).
+
+- O Pylon é instalável (Android pelo Chrome, iPhone por Safari → Adicionar à Tela de Início) e tem tela offline.
+  Nenhuma tela do sistema fica em cache: só css, js, imagens e fontes.
+- **Push:** `php database/gerar_vapid.php --gravar` (uma vez por ambiente) cria `VAPID_PUBLIC`, `VAPID_PRIVATE` e `VAPID_SUBJECT` no `.env`.
+  O responsável ativa em *Avisos → Preferências de avisos* (ou pela faixa que aparece no Início). Toda notificação que o sistema já cria
+  (entrada, saída, rotina, ocorrência, medicamento, mural) também sai como push, no fim da requisição.
+- Sessão: 30 dias, guardada em `storage/sessions/` (o app instalado não desloga a cada 24 min).
+- Passo a passo completo (ícones, cores, manifest, HostGator, testes, APK): **`docs/PWA.md`**.

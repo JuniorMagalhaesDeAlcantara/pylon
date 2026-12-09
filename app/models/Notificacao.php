@@ -46,6 +46,7 @@ class Notificacao
                 AND p.ativo = 1 AND u.ativo = 1 AND u.tipo = 'responsavel'
                 AND " . self::NAO_SILENCIADO
         )->execute([$alunoId, $tipo, $titulo, mb_substr($mensagem, 0, 255), $link, date('Y-m-d H:i:s'), $alunoId, $tipo]);
+        Push::agendar(); // push no celular, no fim da requisição (depois do COMMIT)
     }
 
     /**
@@ -81,6 +82,7 @@ class Notificacao
                      WHERE n.usuario_id = u.id AND n.aluno_id = ? AND n.tipo = ? AND n.titulo = ?
                        AND n.created_at >= ? AND n.created_at < ?)"
         )->execute([$alunoId, $tipo, $titulo, $msg, $agora, $alunoId, $tipo, $alunoId, $tipo, $titulo, $ini, $fim]);
+        Push::agendar();
     }
 
     /** O professor limpou o registro: some com o aviso de hoje que o responsável ainda não leu. */

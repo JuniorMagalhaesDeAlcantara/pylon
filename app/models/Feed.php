@@ -282,6 +282,7 @@ class Feed
             $args[] = $turmaId;
         }
         Database::pdo()->prepare($sql)->execute($args);
+        Push::agendar();
     }
 
     // ---------- apresentação ----------

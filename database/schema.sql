@@ -2,6 +2,11 @@
 -- PYLON — Schema MySQL
 -- Sistema de gestão para creche (Estrela Cadente)
 -- Compatível com HostGator (MySQL 5.7+/8.0, InnoDB, utf8mb4)
+--
+-- SCHEMA COMPLETO = base + migrações 001 a 012.
+-- Banco NOVO: importe só este arquivo (não rode nenhuma migração).
+-- Banco EXISTENTE: rode só as migrações que faltam, em ordem
+--   (database/migracao_NNN_*.sql). Não rode este arquivo por cima.
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS pylon
@@ -24,6 +29,7 @@ CREATE TABLE usuarios (
   foto          VARCHAR(255)  NULL,
   ativo         TINYINT(1)    NOT NULL DEFAULT 1,
   ultimo_login  DATETIME      NULL,
+  feed_visto_id INT UNSIGNED  NOT NULL DEFAULT 0,   -- última publicação do mural que a pessoa já viu (selo "novas")  [mig. 007]
   created_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_usuarios_tipo (tipo)
@@ -319,7 +325,46 @@ CREATE TABLE medicamento_administracoes (
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
--- 9. MURAL DE AVISOS
+-- 9. MURAL / FEED + AGENDA  [mig. 007]
+--    feed_posts: recado/foto, aviso da coordenação ou evento. turma_id NULL = toda a creche.
+-- ------------------------------------------------------------
+CREATE TABLE feed_posts (
+  id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  tipo       ENUM('post','aviso','evento') NOT NULL DEFAULT 'post',
+  titulo     VARCHAR(150) NULL,
+  texto      TEXT         NULL,
+  turma_id   INT UNSIGNED NULL,
+  autor_id   INT UNSIGNED NOT NULL,
+  fixado     TINYINT(1)   NOT NULL DEFAULT 0,
+  evento_em  DATETIME     NULL,
+  evento_cat ENUM('reuniao','atividade','festa','feriado','institucional','aniversario') NULL,
+  created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_feed_turma (turma_id, id),
+  INDEX idx_feed_evento (tipo, evento_em),
+  CONSTRAINT fk_feed_turma FOREIGN KEY (turma_id) REFERENCES turmas(id),
+  CONSTRAINT fk_feed_autor FOREIGN KEY (autor_id) REFERENCES usuarios(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE feed_fotos (
+  id      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  post_id INT UNSIGNED NOT NULL,
+  arquivo VARCHAR(80)  NOT NULL,
+  ordem   TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  INDEX idx_ff_post (post_id),
+  CONSTRAINT fk_ff_post FOREIGN KEY (post_id) REFERENCES feed_posts(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE feed_curtidas (
+  post_id    INT UNSIGNED NOT NULL,
+  usuario_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (post_id, usuario_id),
+  CONSTRAINT fk_fc_post    FOREIGN KEY (post_id)    REFERENCES feed_posts(id) ON DELETE CASCADE,
+  CONSTRAINT fk_fc_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)   ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- 9b. LEGADO — `avisos` foi substituída por feed_posts (mig. 007) e nenhum código a usa mais.
+--     Mantida só para bancos antigos continuarem iguais ao schema.
 -- ------------------------------------------------------------
 CREATE TABLE avisos (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -345,12 +390,14 @@ CREATE TABLE notificacoes (
   mensagem     VARCHAR(255) NOT NULL,
   link         VARCHAR(120) NULL,         -- destino ao tocar (ex.: 'ocorrencias/12'); NULL = perfil do aluno
   lida         TINYINT(1)   NOT NULL DEFAULT 0,
+  push_em      DATETIME     NULL,         -- quando o push desta notificação saiu (NULL = ainda não enviado)  [mig. 012]
   created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notif_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
   CONSTRAINT fk_notif_aluno   FOREIGN KEY (aluno_id)   REFERENCES alunos(id),
   INDEX idx_notif_usuario_lida (usuario_id, lida),
   INDEX idx_notif_usuario_data (usuario_id, created_at),
-  INDEX idx_notif_usuario_aluno (usuario_id, aluno_id, created_at)
+  INDEX idx_notif_usuario_aluno (usuario_id, aluno_id, created_at),
+  INDEX idx_notif_push (push_em, created_at)
 ) ENGINE=InnoDB;
 
 -- Tipos que o usuário escolheu NÃO receber (sem linha = recebe). Ocorrência/medicamento não entram aqui.
@@ -361,8 +408,25 @@ CREATE TABLE notificacao_silenciadas (
   CONSTRAINT fk_ns_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- Aparelhos inscritos para receber push (PWA). 1 usuário pode ter vários aparelhos.  [mig. 012]
+CREATE TABLE push_inscricoes (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  usuario_id    INT UNSIGNED  NOT NULL,
+  endpoint      VARCHAR(500)  NOT NULL,
+  endpoint_hash CHAR(64)      NOT NULL,          -- sha256(endpoint): chave única (endpoint é longo demais para UNIQUE)
+  p256dh        VARCHAR(255)  NOT NULL,
+  auth          VARCHAR(255)  NOT NULL,
+  user_agent    VARCHAR(255)  NULL,
+  falhas        TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  criado_em     DATETIME      NOT NULL,
+  ultimo_envio  DATETIME      NULL,
+  UNIQUE KEY uq_push_endpoint (endpoint_hash),
+  INDEX idx_push_usuario (usuario_id),
+  CONSTRAINT fk_push_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- ------------------------------------------------------------
--- 11. CALENDÁRIO
+-- 11. CALENDÁRIO — LEGADO: a agenda hoje sai de feed_posts (tipo 'evento'). Nenhum código usa esta tabela.
 -- ------------------------------------------------------------
 CREATE TABLE eventos_calendario (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

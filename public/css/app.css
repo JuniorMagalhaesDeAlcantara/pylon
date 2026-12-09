@@ -200,3 +200,10 @@ label em{font-style:normal;font-weight:600;color:var(--mut);font-size:12px;margi
 .falta-box{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--suns);color:var(--sunt);font-size:14px}.falta-box strong{color:var(--ink)}.falta-box small{display:block;color:var(--mut)}
 .choice .avatar{width:38px;height:38px;font-size:15px}
 @media print{.saude-alerta.grave{border:3px solid #000}.tel-row{padding:4px 0}}
+/* PWA: faixa de instalar / ativar avisos */
+.pwa-banner{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 12px 12px 14px;border-radius:20px;background:var(--suns);color:var(--sunt);border:1px solid #FFE3A0;box-shadow:var(--sh)}
+.pwa-ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fff;font-size:22px}
+.pwa-txt{flex:1;min-width:0}.pwa-txt strong{display:block;font:800 15px/1.2 var(--fh)}.pwa-txt small{display:block;margin-top:2px;font-weight:700;font-size:12.5px;line-height:1.3}
+.pwa-acoes{display:flex;align-items:center;gap:4px;flex:none}.pwa-acoes .btn-sm{min-height:40px;padding:0 14px}
+.pwa-x{width:36px;height:40px;border:0;background:none;color:var(--sunt);font:700 24px/1 var(--f);cursor:pointer;opacity:.7}
+@media(display-mode:standalone){body{overscroll-behavior-y:none}}

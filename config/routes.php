@@ -96,6 +96,10 @@ return [
     'GET /notificacoes/preferencias'  => 'NotificacaoController@preferencias',
     'POST /notificacoes/preferencias' => 'NotificacaoController@salvarPreferencias',
     'POST /notificacoes/{id}/abrir'   => 'NotificacaoController@abrir',
+    // PWA: avisos no celular (Web Push) — o aparelho se inscreve / cancela / pede um teste
+    'POST /push/inscrever'            => 'PushController@inscrever',
+    'POST /push/cancelar'             => 'PushController@cancelar',
+    'POST /push/teste'                => 'PushController@teste',
     // ---- Sprint 9: mural (feed) + agenda ----
     'GET /mural'                => 'FeedController@index',
     'GET /mural/mais'           => 'FeedController@mais',

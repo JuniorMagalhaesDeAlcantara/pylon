@@ -3,3 +3,13 @@ RewriteEngine On
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [L]
+
+# PWA
+AddType application/manifest+json .webmanifest
+AddType image/svg+xml .svg
+<IfModule mod_headers.c>
+    # O navegador precisa revalidar o service worker e o manifest a cada visita (deploy novo vale na hora).
+    <FilesMatch "^(sw\.js|manifest\.webmanifest|offline\.html)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

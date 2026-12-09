@@ -217,3 +217,40 @@ function falta_badge(?array $aviso, string $estado): string
         ? '<span class="badge amber">📩 Falta avisada</span>'
         : '<span class="badge off">📩 Tinha aviso de falta</span>';
 }
+
+// ---------- PWA (app instalável + avisos no celular) ----------
+
+/** <meta>/<link> do PWA para o <head> (manifest, ícones, iOS). Usado pelos layouts main e blank. */
+function pwa_head(): string
+{
+    $i = fn (string $f): string => e(url('img/icons/' . $f));
+    return implode("\n", [
+        '<link rel="manifest" href="' . e(url('manifest.webmanifest')) . '">',
+        '<link rel="icon" type="image/svg+xml" href="' . e(url('img/logo.svg')) . '">',
+        '<link rel="icon" type="image/png" sizes="32x32" href="' . $i('favicon-32.png') . '">',
+        '<link rel="icon" type="image/png" sizes="16x16" href="' . $i('favicon-16.png') . '">',
+        '<link rel="apple-touch-icon" href="' . $i('apple-touch-icon.png') . '">',
+        '<meta name="mobile-web-app-capable" content="yes">',
+        '<meta name="apple-mobile-web-app-capable" content="yes">',
+        '<meta name="apple-mobile-web-app-title" content="Pylon">',
+        '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
+        '<meta name="application-name" content="Pylon">',
+        '<meta name="format-detection" content="telephone=no">',
+    ]) . "\n";
+}
+
+/**
+ * Atributos do <body> que o public/js/pwa.js lê. A chave VAPID só vai para o responsável
+ * (único que recebe avisos) e só quando o push está configurado no .env.
+ */
+function pwa_body_attrs(?array $user): string
+{
+    $a = ' data-sw="' . e(url('sw.js')) . '"';
+    if ($user) {
+        $a .= ' data-logado="1"';
+        if (($user['tipo'] ?? '') === 'responsavel' && Push::configurado()) {
+            $a .= ' data-push-url="' . e(url('push/')) . '" data-vapid="' . e(Push::chavePublica()) . '"';
+        }
+    }
+    return $a;
+}

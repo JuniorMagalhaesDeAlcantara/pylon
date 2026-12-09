@@ -56,11 +56,11 @@ $flash = flash_pull();
 <title>Pylon - Estrela Cadente</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="<?= url('img/logo.svg') ?>">
+<?= pwa_head() ?>
 <link rel="stylesheet" href="<?= url('css/app.css') ?>">
 <link rel="stylesheet" href="<?= url('css/mural.css') ?>">
 </head>
-<body<?= $tipo === 'responsavel' ? ' data-avisos-url="' . e(url('notificacoes/contagem')) . '"' : '' ?><?= $user ? ' data-mural-url="' . e(url('mural/contagem')) . '"' : '' ?>>
+<body<?= $tipo === 'responsavel' ? ' data-avisos-url="' . e(url('notificacoes/contagem')) . '"' : '' ?><?= $user ? ' data-mural-url="' . e(url('mural/contagem')) . '"' : '' ?><?= pwa_body_attrs($user) ?>>
 <header class="topbar">
     <span class="brand"><?php $logoSize = 36; include __DIR__ . '/_logo.php'; ?><span>Pylon<small>Estrela Cadente</small></span></span>
     <?php if ($user): ?>
@@ -91,5 +91,6 @@ $flash = flash_pull();
 <?php if ($tipo === 'responsavel'): ?><script src="<?= url('js/avisos.js') ?>"></script><?php endif; ?>
 <script src="<?= url('js/mural.js') ?>" defer></script>
 <?php endif; ?>
+<script src="<?= url('js/pwa.js') ?>" defer></script>
 </body>
 </html>

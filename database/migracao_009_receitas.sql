@@ -1,7 +1,7 @@
 -- Migração 009 (receita médica dos medicamentos) — rode UMA vez no banco pylon (phpMyAdmin > SQL).
---  A receita (foto ou PDF) é obrigatória no cadastro de um medicamento novo, para a creche conferir a prescrição.
+--  A receita (foto ou PDF) é OPCIONAL no cadastro do medicamento; a creche pode anexar depois, editando.
 --  O arquivo fica em storage/receitas/ (FORA da pasta public): só abre pelo sistema, para quem pode ver o aluno.
---  Medicamentos cadastrados antes desta migração ficam sem receita e aparecem marcados como "Sem receita".
+--  Medicamentos sem arquivo aparecem marcados como "Sem receita" (selo só informativo).
 ALTER TABLE medicamentos
   ADD COLUMN receita_arquivo VARCHAR(80)  NULL AFTER observacoes,
   ADD COLUMN receita_nome    VARCHAR(150) NULL AFTER receita_arquivo,
