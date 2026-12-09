@@ -4,3 +4,7 @@ storage/logs/*
 vendor/
 .DS_Store
 Thumbs.db
+storage/receitas/*
+!storage/receitas/.htaccess
+storage/ocorrencias/*
+!storage/ocorrencias/.htaccess

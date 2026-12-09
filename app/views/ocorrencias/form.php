@@ -6,7 +6,7 @@
 <?php if ($semAlunos): ?>
     <div class="card empty">Nenhum aluno na creche hoje. A ocorrência só pode ser registrada de quem está presente: confira a <a href="<?= url('chamada') ?>"><u>Chamada</u></a>.</div>
 <?php else: ?>
-<form method="post" action="<?= url('ocorrencias') ?>" class="card" id="oc-form">
+<form method="post" action="<?= url('ocorrencias') ?>" class="card" id="oc-form" enctype="multipart/form-data">
     <?= csrf_field() ?>
 
     <label for="aluno_id">Criança</label>
@@ -35,6 +35,11 @@
     <label for="observacao">Observação</label>
     <textarea id="observacao" name="observacao" maxlength="<?= Ocorrencia::MAX_OBS ?>" required placeholder="Ex.: Apresentou febre após o almoço."><?= e($d['observacao']) ?></textarea>
     <?= field_err($erros, 'observacao') ?>
+    <label for="fotos">Fotos (opcional)</label>
+    <input id="fotos" type="file" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple data-max="<?= Upload::OC_MAX_FOTOS ?>">
+    <p class="hint">Até <?= Upload::OC_MAX_FOTOS ?> fotos. Só a equipe e os responsáveis desta criança podem ver.</p>
+    <?= field_err($erros, 'fotos') ?>
+    <?php if ($erros): ?><p class="hint">Se tinha escolhido fotos, escolha de novo.</p><?php endif; ?>
     <p class="hint">Hora e professor(a) são registrados automaticamente. O registro não pode ser editado depois.</p>
 
     <button class="btn" type="submit">Registrar e avisar responsáveis</button>

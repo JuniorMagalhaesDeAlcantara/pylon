@@ -19,6 +19,11 @@
     </div>
     <?php if ($m['observacoes']): ?><p class="hint" style="white-space:pre-line">⚠️ <?= e($m['observacoes']) ?></p><?php endif; ?>
     <div class="actions">
+        <?php if ($m['receita_arquivo']): ?>
+        <a class="btn-sm secondary" href="<?= url('medicamentos/' . (int) $m['id'] . '/receita') ?>" target="_blank" rel="noopener">📄 Receita</a>
+        <?php else: ?>
+        <span class="badge off" style="align-self:center">Sem receita</span>
+        <?php endif; ?>
         <?php if ($m['ativo'] && $estado['estado'] !== 'ausente'): ?>
         <a class="btn-sm" href="<?= url('medicamentos/' . (int) $m['id'] . '/administrar?voltar=aluno') ?>">Registrar dose</a>
         <?php endif; ?>

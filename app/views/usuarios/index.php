@@ -26,6 +26,7 @@
             <span class="badges">
                 <span class="badge <?= $u['tipo'] === 'professor' ? '' : 'coral' ?>"><?= e(Usuario::TIPOS[$u['tipo']] ?? $u['tipo']) ?></span>
                 <?php if ($u['tipo'] === 'professor'): ?><span class="badge off"><?= (int) $u['turmas'] ?> turma(s)</span><?php endif; ?>
+                <?php if (!empty($u['trocar_senha'])): ?><span class="badge off">Aguardando 1º acesso</span><?php endif; ?>
                 <?php if ($u['tipo'] === 'responsavel' && !$u['pessoa']): ?><span class="badge off">Sem pessoa ligada</span><?php endif; ?>
             </span>
         </span>

@@ -16,7 +16,7 @@ class Medicamento
     public static function doAluno(int $alunoId, bool $soAtivos = true): array
     {
         $st = Database::pdo()->prepare(
-            'SELECT id, aluno_id, nome, dosagem, horario_previsto, observacoes, ativo FROM medicamentos
+            'SELECT id, aluno_id, nome, dosagem, horario_previsto, observacoes, receita_arquivo, ativo FROM medicamentos
               WHERE aluno_id = ?' . ($soAtivos ? ' AND ativo = 1' : '') . '
               ORDER BY ativo DESC, horario_previsto IS NULL, horario_previsto, nome'
         );
@@ -27,8 +27,10 @@ class Medicamento
     public static function buscar(int $id): ?array
     {
         $st = Database::pdo()->prepare(
-            'SELECT m.*, a.nome AS aluno, a.ativo AS aluno_ativo, a.turma_id
-               FROM medicamentos m JOIN alunos a ON a.id = m.aluno_id WHERE m.id = ?'
+            'SELECT m.*, a.nome AS aluno, a.ativo AS aluno_ativo, a.turma_id, ur.nome AS receita_por_nome
+               FROM medicamentos m JOIN alunos a ON a.id = m.aluno_id
+               LEFT JOIN usuarios ur ON ur.id = m.receita_por
+              WHERE m.id = ?'
         );
         $st->execute([$id]);
         $m = $st->fetch();
@@ -49,6 +51,18 @@ class Medicamento
         return $id;
     }
 
+    /** Grava a receita (nova ou substituta) e devolve o arquivo anterior, para o controller apagar. */
+    public static function definirReceita(int $id, string $arquivo, string $nome, int $usuarioId): ?string
+    {
+        $pdo = Database::pdo();
+        $st = $pdo->prepare('SELECT receita_arquivo FROM medicamentos WHERE id = ?');
+        $st->execute([$id]);
+        $anterior = $st->fetchColumn() ?: null;
+        $pdo->prepare('UPDATE medicamentos SET receita_arquivo = ?, receita_nome = ?, receita_em = ?, receita_por = ? WHERE id = ?')
+            ->execute([$arquivo, $nome, date('Y-m-d H:i:s'), $usuarioId, $id]);
+        return $anterior;
+    }
+
     public static function setAtivo(int $id, bool $ativo): void
     {
         Database::pdo()->prepare('UPDATE medicamentos SET ativo = ? WHERE id = ?')->execute([(int) $ativo, $id]);
@@ -66,7 +80,7 @@ class Medicamento
             return [];
         }
         $st = Database::pdo()->prepare(
-            'SELECT m.id, m.aluno_id, m.nome, m.dosagem, m.horario_previsto, m.observacoes, m.ativo
+            'SELECT m.id, m.aluno_id, m.nome, m.dosagem, m.horario_previsto, m.observacoes, m.receita_arquivo, m.ativo
                FROM medicamentos m
               WHERE m.ativo = 1 AND m.aluno_id IN (' . Database::placeholders($alunoIds) . ')
               ORDER BY m.horario_previsto IS NULL, m.horario_previsto, m.nome'

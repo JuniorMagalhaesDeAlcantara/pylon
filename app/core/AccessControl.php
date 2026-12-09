@@ -33,6 +33,19 @@ class AccessControl
         return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
     }
 
+    /**
+     * Alunos cujo HISTÓRICO de ocorrências o usuário pode consultar. O admin também vê alunos
+     * inativos: a creche precisa guardar e reimprimir as ocorrências por 5 anos, mesmo depois da saída.
+     * @return int[]
+     */
+    public static function alunosDoHistorico(array $user): array
+    {
+        if ($user['tipo'] !== 'admin') {
+            return self::alunosPermitidos($user);
+        }
+        return array_map('intval', Database::pdo()->query('SELECT id FROM alunos')->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     /** Use antes de abrir QUALQUER registro de um aluno vindo da URL/formulário. */
     public static function podeVerAluno(array $user, int $alunoId): bool
     {

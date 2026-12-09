@@ -20,6 +20,8 @@ class Ocorrencia
     ];
 
     public const MAX_OBS = 1000;
+    public const MAX_PARECER = 1000;
+    public const GUARDA_ANOS = 5;
     public const TEMP_MIN = 34.0;
     public const TEMP_MAX = 42.0;
 
@@ -58,7 +60,7 @@ class Ocorrencia
     public static function buscar(int $id): ?array
     {
         $st = Database::pdo()->prepare(
-            'SELECT o.*, a.nome AS aluno, a.foto, a.turma_id, t.nome AS turma, u.nome AS professor
+            'SELECT o.*, a.nome AS aluno, a.data_nascimento, a.foto, a.turma_id, t.nome AS turma, u.nome AS professor
                FROM ocorrencias o
                JOIN alunos a ON a.id = o.aluno_id
                JOIN turmas t ON t.id = a.turma_id
@@ -73,14 +75,15 @@ class Ocorrencia
      * Ocorrências dos últimos $dias dias, mais recentes primeiro.
      * @param int[] $alunoIds já filtrados por AccessControl
      */
-    public static function listar(array $alunoIds, int $dias = 30, int $turmaId = 0, int $limite = 100): array
+    public static function listar(array $alunoIds, int $dias = 30, int $turmaId = 0, int $limite = 100, int $offset = 0, bool $semCiente = false): array
     {
         if (!$alunoIds) {
             return [];
         }
         $desde = date('Y-m-d 00:00:00', strtotime('-' . max(0, $dias - 1) . ' days'));
         $sql = 'SELECT o.id, o.aluno_id, o.tipo, o.temperatura, o.observacao, o.data_hora,
-                       a.nome AS aluno, a.foto, t.nome AS turma, u.nome AS professor
+                       a.nome AS aluno, a.foto, t.nome AS turma, u.nome AS professor,
+                       EXISTS (SELECT 1 FROM ocorrencia_cientes c WHERE c.ocorrencia_id = o.id) AS ciente
                   FROM ocorrencias o
                   JOIN alunos a ON a.id = o.aluno_id
                   JOIN turmas t ON t.id = a.turma_id
@@ -91,7 +94,10 @@ class Ocorrencia
             $sql .= ' AND a.turma_id = ?';
             $args[] = $turmaId;
         }
-        $sql .= ' ORDER BY o.data_hora DESC, o.id DESC LIMIT ' . max(1, $limite);
+        if ($semCiente) {
+            $sql .= ' AND NOT EXISTS (SELECT 1 FROM ocorrencia_cientes c WHERE c.ocorrencia_id = o.id)';
+        }
+        $sql .= ' ORDER BY o.data_hora DESC, o.id DESC LIMIT ' . max(1, $limite) . ' OFFSET ' . max(0, $offset);
         $st = Database::pdo()->prepare($sql);
         $st->execute($args);
         return $st->fetchAll();
@@ -125,6 +131,67 @@ class Ocorrencia
         return (int) $st->fetchColumn();
     }
 
+    // ---------- fotos e ciente do responsável ----------
+
+    public static function adicionarFoto(int $ocorrenciaId, string $arquivo): void
+    {
+        Database::pdo()->prepare('INSERT INTO ocorrencia_fotos (ocorrencia_id, arquivo) VALUES (?, ?)')
+            ->execute([$ocorrenciaId, $arquivo]);
+    }
+
+    public static function fotos(int $ocorrenciaId): array
+    {
+        $st = Database::pdo()->prepare('SELECT id, arquivo FROM ocorrencia_fotos WHERE ocorrencia_id = ? ORDER BY id');
+        $st->execute([$ocorrenciaId]);
+        return $st->fetchAll();
+    }
+
+    public static function cientes(int $ocorrenciaId): array
+    {
+        $st = Database::pdo()->prepare(
+            'SELECT c.*, u.nome AS registrado_por_nome
+               FROM ocorrencia_cientes c JOIN usuarios u ON u.id = c.registrado_por
+              WHERE c.ocorrencia_id = ? ORDER BY c.registrado_em, c.id'
+        );
+        $st->execute([$ocorrenciaId]);
+        return $st->fetchAll();
+    }
+
+    /**
+     * Grava o ciente se a ocorrência ainda não tiver um. A trava na ocorrência impede que o
+     * responsável e a equipe gravem ao mesmo tempo.
+     * @param array{origem:string, usuario_id:?int, nome:string, parecer:?string, assinatura:?string, registrado_por:int} $c
+     * @return bool false se já havia ciente
+     */
+    public static function registrarCiente(int $ocorrenciaId, array $c): bool
+    {
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('SELECT id FROM ocorrencias WHERE id = ? FOR UPDATE')->execute([$ocorrenciaId]);
+            $st = $pdo->prepare('SELECT id FROM ocorrencia_cientes WHERE ocorrencia_id = ? FOR UPDATE');
+            $st->execute([$ocorrenciaId]);
+            if ($st->fetchColumn() !== false) {
+                $pdo->rollBack();
+                return false;
+            }
+            $agora = date('Y-m-d H:i:s');
+            $pdo->prepare(
+                'INSERT INTO ocorrencia_cientes (ocorrencia_id, origem, usuario_id, nome, parecer, assinatura_arquivo,
+                                                 assinado_em, registrado_por, registrado_em, ip)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            )->execute([
+                $ocorrenciaId, $c['origem'], $c['usuario_id'], $c['nome'], $c['parecer'], $c['assinatura'],
+                $agora, $c['registrado_por'], $agora, $_SERVER['REMOTE_ADDR'] ?? null,
+            ]);
+            $pdo->commit();
+            return true;
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
     /** Texto do aviso ao responsável (sem a observação: o detalhe fica dentro do Pylon). */
     public static function mensagemAviso(string $tipo, string $nomeAluno, ?float $temperatura): string
     {
@@ -138,6 +205,6 @@ class Ocorrencia
             'comportamento'   => "Houve uma ocorrência de comportamento com $nome",
             default           => "Houve uma ocorrência com $nome",
         };
-        return $frase . '. Verifique as informações no Pylon.';
+        return $frase . '. Veja no Pylon e dê o seu ciente.';
     }
 }

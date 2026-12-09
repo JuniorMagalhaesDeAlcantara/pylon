@@ -1,0 +1,45 @@
+/* Sprint 9 — Mural. Usa as variáveis do app.css (--p, --suns, --line...). */
+[hidden]{display:none!important}
+@keyframes m-in{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes m-glow{0%{box-shadow:0 0 0 0 rgba(43,111,222,.55)}100%{box-shadow:0 0 0 14px rgba(43,111,222,0)}}
+@keyframes m-pop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes m-drop{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes m-fade{from{opacity:0}to{opacity:1}}
+.feed{display:flex;flex-direction:column;gap:14px;margin-bottom:12px}
+.post{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);padding:14px 14px 10px;animation:m-in .5s cubic-bezier(.2,.8,.2,1) both}
+.feed>.post:nth-child(2){animation-delay:.06s}.feed>.post:nth-child(3){animation-delay:.12s}.feed>.post:nth-child(n+4){animation-delay:.18s}
+.post.nova{animation:m-in .5s cubic-bezier(.2,.8,.2,1) both,m-glow 1.8s .3s ease-out 1}
+.post-aviso{border-left:6px solid var(--sun);background:linear-gradient(100deg,var(--suns),#fff 45%)}
+.post-evento{border-left:6px solid var(--p)}.post.fixado{box-shadow:0 0 0 2px var(--sun),var(--sh)}.post.passado{opacity:.72}
+.post-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post-who{flex:1;min-width:0}.post-who strong{display:block;font-weight:800;line-height:1.2}.post-who small{color:var(--mut);font-weight:600}.post-who small a{color:inherit}
+.post-tags{display:flex;gap:6px;margin-bottom:8px}
+.post-titulo{font-size:19px;margin:2px 0 4px}.post-t{margin:4px 0 10px;white-space:normal;overflow-wrap:anywhere;font-weight:600}
+.ev{display:flex;align-items:center;gap:12px;margin:2px 0 8px}.ev h3{font-size:19px}.ev-q{margin:2px 0 0;color:var(--mut);font-size:14px}
+.ev-d{flex:none;width:54px;height:58px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#4A90F5,var(--p2));color:#fff;box-shadow:0 6px 12px rgba(43,111,222,.25)}
+.ev-d b{font:800 22px/1 var(--fh)}.ev-d span{font:800 11px/1.2 var(--f);letter-spacing:.06em}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--mut)}.menu summary::-webkit-details-marker{display:none}.menu[open] summary{background:var(--ps)}
+.menu-box{position:absolute;right:0;top:44px;z-index:8;min-width:190px;background:#fff;border-radius:16px;box-shadow:0 14px 34px rgba(30,42,68,.22);padding:6px;animation:m-fade .15s}
+.menu-box form{margin:0}.menu-box button{width:100%;min-height:44px;border:0;background:none;text-align:left;padding:0 12px;border-radius:10px;font:700 15px var(--f);color:var(--ink);cursor:pointer}.menu-box button:hover{background:var(--ps)}.menu-box .perigo{color:var(--cot)}
+.fotos{display:grid;gap:4px;border-radius:16px;overflow:hidden;margin:6px 0 8px}
+.foto{display:block;overflow:hidden;background:var(--ps)}.foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}.foto:hover img{transform:scale(1.04)}
+.fotos.n1{grid-template-columns:1fr}.fotos.n1 .foto{aspect-ratio:4/3;max-height:440px}
+.fotos.n2{grid-template-columns:1fr 1fr}.fotos.n2 .foto{aspect-ratio:1}
+.fotos.n3{grid-template:1fr 1fr/2fr 1fr;aspect-ratio:4/3}.fotos.n3 .foto:first-child{grid-row:span 2}
+.fotos.n4{grid-template-columns:1fr 1fr}.fotos.n4 .foto{aspect-ratio:4/3}
+.post-f{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+.like-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 8px;border:0;background:none;border-radius:999px;color:var(--mut);font:800 14px var(--f);cursor:pointer}
+.like-btn svg{fill:none;stroke:currentColor;transition:fill .2s,stroke .2s}.like-btn.on{color:var(--cot)}.like-btn.on svg{fill:var(--co);stroke:var(--co)}.like-btn.pop svg{animation:m-pop .45s}
+.mini{margin-left:auto;font-weight:800;font-size:14px}
+.composer{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:999px;box-shadow:var(--sh);padding:8px 8px 8px 10px;margin-bottom:14px;color:var(--mut);font-weight:700;transition:transform .15s}.composer:active{transform:scale(.98)}
+.composer-ico{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--suns);font-size:20px}
+.pill-novas{position:fixed;left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;border:0;cursor:pointer;min-height:44px;padding:0 20px;border-radius:999px;background:linear-gradient(135deg,#4A90F5,var(--p2));color:#fff;font:800 14px var(--f);box-shadow:0 10px 24px rgba(43,111,222,.4);animation:m-drop .4s cubic-bezier(.2,.8,.2,1) both}
+.ver-mais{display:flex;width:100%;margin:6px 0 14px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:6px}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0}.seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:14px;transition:.15s;cursor:pointer}
+.seg input:checked+span{background:var(--ps);border-color:var(--p);color:var(--p2)}.seg input:focus-visible+span{outline:3px solid var(--p)}
+.foto-add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;margin:0;border:2px dashed #B9CCE8;border-radius:16px;background:var(--ps);color:var(--p2);font-weight:800;cursor:pointer;transition:.15s}.foto-add:active{transform:scale(.98)}
+.previews{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.prev{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;animation:m-in .3s both}.prev img{width:100%;height:100%;object-fit:cover}
+.prev button{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;border-radius:50%;background:rgba(20,30,50,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.lb{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(10,18,36,.93);animation:m-fade .2s;cursor:zoom-out}.lb img{max-width:96vw;max-height:92vh;border-radius:12px;animation:m-in .3s both}
+@media(prefers-reduced-motion:reduce){.post,.post.nova,.pill-novas,.prev,.lb,.lb img,.like-btn.pop svg{animation:none!important}}

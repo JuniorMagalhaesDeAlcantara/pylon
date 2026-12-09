@@ -14,6 +14,11 @@ if (!$medicamentos && !$doses && !$interno) { return; } // responsável sem rem�
                 <strong>💊 <?= e($m['nome']) ?><?= $m['dosagem'] ? ' · ' . e($m['dosagem']) : '' ?></strong>
                 <small><?= $m['horario'] ? 'às ' . e($m['horario']) : 'se necessário' ?><?= $m['observacoes'] ? ' · ' . e(mb_strimwidth($m['observacoes'], 0, 60, '…')) : '' ?></small>
             </span>
+            <?php if (!empty($m['receita_arquivo'])): ?>
+            <a class="badge" href="<?= url('medicamentos/' . (int) $m['id'] . '/receita') ?>" target="_blank" rel="noopener">📄 Receita</a>
+            <?php elseif ($interno): ?>
+            <span class="badge off">Sem receita</span>
+            <?php endif; ?>
         </div>
         <?php endforeach; ?>
     </div>

@@ -6,6 +6,13 @@ return [
     'GET /login'       => 'AuthController@loginForm',
     'POST /login'      => 'AuthController@login',
     'POST /logout'     => 'AuthController@logout',
+    // Senhas: troca obrigatória do 1º acesso + "esqueci minha senha" (link por e-mail)
+    'GET /senha/trocar'      => 'SenhaController@trocarForm',
+    'POST /senha/trocar'     => 'SenhaController@trocar',
+    'GET /senha/esqueci'     => 'SenhaController@esqueciForm',
+    'POST /senha/esqueci'    => 'SenhaController@esqueci',
+    'GET /senha/redefinir'   => 'SenhaController@redefinirForm',   // ?t=token
+    'POST /senha/redefinir'  => 'SenhaController@redefinir',
     'GET /alunos'      => 'AlunoController@index',
     'GET /alunos/{id}' => 'AlunoController@show',
 
@@ -59,6 +66,11 @@ return [
     'GET /ocorrencias/novo'                => 'OcorrenciaController@create',  // admin e professor
     'POST /ocorrencias'                    => 'OcorrenciaController@store',
     'GET /ocorrencias/{id}'                => 'OcorrenciaController@show',
+    'GET /ocorrencias/{id}/imprimir'       => 'OcorrenciaController@imprimir',     // folha A4 para assinar/arquivar
+    'POST /ocorrencias/{id}/ciente'        => 'OcorrenciaController@ciente',       // responsável, pelo sistema
+    'POST /ocorrencias/{id}/ciente-papel'  => 'OcorrenciaController@cientePapel',  // equipe: assinou no papel
+    'GET /ocorrencias/{id}/foto/{foto}'    => 'OcorrenciaController@foto',
+    'GET /ocorrencias/{id}/assinatura/{ciente}' => 'OcorrenciaController@assinatura',
     'GET /medicamentos'                    => 'MedicamentoController@index',
     'GET /medicamentos/aluno/{id}'         => 'MedicamentoController@aluno',
     'GET /medicamentos/aluno/{id}/novo'    => 'MedicamentoController@create',
@@ -68,6 +80,7 @@ return [
     'POST /medicamentos/{id}/ativo'        => 'MedicamentoController@ativo',
     'GET /medicamentos/{id}/administrar'   => 'MedicamentoController@administrarForm',
     'POST /medicamentos/{id}/administrar'  => 'MedicamentoController@administrar',
+    'GET /medicamentos/{id}/receita'       => 'MedicamentoController@receita',   // abre a receita (quem pode ver o aluno)
     // Notificações no app (responsável) — Sprint 8: central completa
     'GET /notificacoes'               => 'NotificacaoController@index',
     'GET /notificacoes/contagem'      => 'NotificacaoController@contagem',
@@ -75,6 +88,18 @@ return [
     'GET /notificacoes/preferencias'  => 'NotificacaoController@preferencias',
     'POST /notificacoes/preferencias' => 'NotificacaoController@salvarPreferencias',
     'POST /notificacoes/{id}/abrir'   => 'NotificacaoController@abrir',
+    // ---- Sprint 9: mural (feed) + agenda ----
+    'GET /mural'                => 'FeedController@index',
+    'GET /mural/mais'           => 'FeedController@mais',
+    'GET /mural/novas'          => 'FeedController@novas',
+    'GET /mural/contagem'       => 'FeedController@contagem',
+    'GET /mural/agenda'         => 'FeedController@agenda',
+    'GET /mural/novo'           => 'FeedController@create',   // admin e professor
+    'POST /mural'               => 'FeedController@store',
+    'GET /mural/{id}'           => 'FeedController@show',
+    'POST /mural/{id}/curtir'   => 'FeedController@curtir',
+    'POST /mural/{id}/fixar'    => 'FeedController@fixar',    // admin
+    'POST /mural/{id}/apagar'   => 'FeedController@apagar',   // admin ou professor autor
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

@@ -16,7 +16,7 @@ class Auth
 
     public static function attempt(string $email, string $senha): bool
     {
-        $st = Database::pdo()->prepare('SELECT id, nome, tipo, senha_hash FROM usuarios WHERE email = ? AND ativo = 1');
+        $st = Database::pdo()->prepare('SELECT id, nome, tipo, senha_hash, trocar_senha FROM usuarios WHERE email = ? AND ativo = 1');
         $st->execute([$email]);
         $u = $st->fetch();
 
@@ -25,6 +25,10 @@ class Auth
         }
         session_regenerate_id(true);
         $_SESSION['user'] = ['id' => (int) $u['id'], 'nome' => $u['nome'], 'tipo' => $u['tipo']];
+        if ((int) $u['trocar_senha'] === 1) {
+            // Senha definida pelo admin: só libera o sistema depois de criar a própria.
+            $_SESSION['user']['trocar_senha'] = true;
+        }
         Database::pdo()->prepare('UPDATE usuarios SET ultimo_login = NOW() WHERE id = ?')->execute([$u['id']]);
         return true;
     }
@@ -32,6 +36,18 @@ class Auth
     public static function user(): ?array
     {
         return $_SESSION['user'] ?? null;
+    }
+
+    public static function precisaTrocarSenha(): bool
+    {
+        return !empty($_SESSION['user']['trocar_senha']);
+    }
+
+    /** Chamado depois que a pessoa criou a própria senha. */
+    public static function senhaTrocada(): void
+    {
+        unset($_SESSION['user']['trocar_senha']);
+        session_regenerate_id(true);
     }
 
     public static function logout(): void
@@ -45,6 +61,11 @@ class Auth
         $user = self::user();
         if (!$user) {
             header('Location: ' . url('login'));
+            exit;
+        }
+        // Primeiro acesso (ou senha redefinida pelo admin): nenhuma tela abre antes da troca.
+        if (self::precisaTrocarSenha()) {
+            header('Location: ' . url('senha/trocar'));
             exit;
         }
         return $user;

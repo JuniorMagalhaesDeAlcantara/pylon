@@ -77,6 +77,9 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--p);f
 .login{max-width:420px;margin:0 auto;padding:max(44px,env(safe-area-inset-top)) 18px 30px}.login-brand{text-align:center;color:#fff;margin-bottom:22px}
 .login-brand svg{filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}.login-brand h1{font-size:38px;margin-top:8px}.login-brand p{margin:4px 0 0;opacity:.95}
 .login .card{padding:22px 20px}.login label:first-of-type{margin-top:0}
+.login-title{font-size:22px;margin:0 0 4px}.login .card .hint{margin-top:0}
+.login-link{display:block;width:100%;margin-top:14px;padding:6px;text-align:center;background:none;border:0;color:var(--p2);font:800 14px var(--f);text-decoration:none;cursor:pointer}
+.login-sair{margin:6px 0 0}
 .cartao-tools{display:flex;gap:8px;justify-content:center;padding:14px}.cartao{width:min(92vw,340px);margin:10px auto;text-align:center;border:3px solid var(--sun);border-radius:24px;padding:20px;background:#fff}.cartao .escola{font:800 13px var(--fh);color:var(--p2);text-transform:uppercase;letter-spacing:.06em}.cartao .nome{font:800 24px var(--fh);margin-top:8px}.cartao .qr-box{display:inline-block;margin:14px 0;border:0;box-shadow:none}.cartao .inativo{color:var(--cot);font-weight:800}.cartao .criancas{font-size:14px}
 @media(min-width:768px){.content{padding-top:28px}.bottomnav{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:14px;border-radius:28px}body{padding-bottom:110px}}
 @media print{.topbar,.bottomnav,.cartao-tools{display:none}body{background:#fff}}
@@ -126,3 +129,10 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--p);f
 .notif-f .notif.novo{background:var(--suns)}
 .notif-f .notif:active{background:var(--ps)}
 .notif-ico.entrada{background:var(--mints);color:var(--mintt)}
+
+/* Ocorrências: fotos, ciente e assinatura */
+.oc-fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.oc-fotos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}
+.oc-ciente{padding:10px 0;border-bottom:1px solid var(--line)}.oc-ciente small{display:block;color:var(--mut)}.oc-ciente p{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
+.assin-img{display:block;max-width:100%;height:80px;object-fit:contain;object-position:left}
+.assin-pad{display:block;width:100%;aspect-ratio:3/1;border:2px dashed var(--line);border-radius:16px;background:#fff;touch-action:none;margin-bottom:8px;cursor:crosshair}
+.check{display:flex;align-items:center;gap:10px;min-height:48px}.check input{width:24px;height:24px;min-height:0;flex:none;margin:0}

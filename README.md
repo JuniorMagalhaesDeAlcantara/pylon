@@ -105,3 +105,58 @@ Central do responsável (`/notificacoes`, item **Avisos** da barra):
 Para criar um aviso que abre uma tela específica: `Notificacao::criarParaResponsaveis($alunoId, $tipo, $titulo, $mensagem, 'caminho/interno')`.
 
 Fora desta sprint: mural de avisos (Sprint 9, usa o tipo `aviso`) e Web Push (Sprint 11).
+
+## Senhas — 1º acesso obrigatório e "Esqueci minha senha"
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_008_senhas.sql`
+(bancos novos já nascem certos pelo `schema.sql`). Contas que já existem **não** são forçadas a trocar.
+
+**Troca obrigatória no 1º acesso**
+- O admin continua criando os acessos em `/usuarios` com uma senha inicial. Ela é provisória (`usuarios.trocar_senha = 1`).
+- No login, a pessoa cai em `/senha/trocar` e **nenhuma outra tela abre** até criar a própria senha (a barreira fica em `Auth::requireLogin()`, que todas as telas já usam).
+- A nova senha precisa ter 8+ caracteres, ser confirmada e ser diferente da provisória.
+- Se o admin definir uma senha nova na edição do acesso, a troca volta a ser obrigatória. A lista de acessos mostra "Aguardando 1º acesso".
+
+**Esqueci minha senha** (`/senha/esqueci`, link na tela de login)
+- A pessoa informa o e-mail e recebe um link (`/senha/redefinir?t=...`) que vale **1 hora e 1 uso**. No banco fica só o hash do token (`senha_resets`).
+- A resposta é sempre a mesma, exista ou não o e-mail (não revela quem está cadastrado). Máximo de 3 pedidos por conta por hora.
+- Ao trocar a senha (por aqui ou na troca obrigatória), todos os links pendentes da conta deixam de valer.
+- Configure no `.env`: `APP_URL` (obrigatório em produção, o link do e-mail usa só ele) e `MAIL_FROM` (conta de e-mail do domínio criada no cPanel).
+- **Local** (`APP_ENV=local`): nada é enviado; o e-mail com o link é gravado em `storage/logs/mail.log`.
+
+## E-mail de boas-vindas
+
+Ao criar um acesso em `/usuarios`, a opção **Enviar e-mail de boas-vindas** (marcada por padrão) manda para a pessoa:
+o que é o Pylon (texto diferente para responsável e professor), o endereço, o e-mail e a senha provisória,
+como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no celular:
+**Android** pela página de download do APK (`APP_DOWNLOAD_URL`) e **iPhone** pelo Safari → Compartilhar → Adicionar à Tela de Início.
+
+- Configure no `.env`: `APP_URL`, `MAIL_FROM`, `APP_INSTITUICAO` e `APP_DOWNLOAD_URL`. Sem `APP_DOWNLOAD_URL`, o trecho do Android ensina a instalar pelo Chrome (⋮ → Instalar app).
+- Textos: `app/views/emails/_conteudo.php` (o HTML e o texto puro usam a mesma lista, então é só editar ali).
+- **Local:** nada é enviado; o texto vai para `storage/logs/mail.log` e o HTML para `storage/logs/mail-*.html` (abra no navegador para ver como ficou).
+
+## Receita médica nos medicamentos
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_009_receitas.sql`
+(bancos novos já nascem certos pelo `schema.sql`).
+
+- A **receita é opcional**: foto (JPG, PNG, WebP) ou PDF, até 8 MB. Pelo celular dá para fotografar na hora.
+- O arquivo é validado pelo **conteúdo** (não pela extensão) e gravado com nome aleatório em `storage/receitas/`, **fora da pasta `public/`**: não existe link direto para ele.
+- Abre só por `GET /medicamentos/{id}/receita`, para quem pode ver o aluno (`AccessControl`): admin, professor da turma e o responsável da criança. Qualquer outro recebe 404.
+- Na edição, enviar um arquivo novo substitui o anterior (o antigo é apagado). Fica registrado quem enviou e quando.
+- Medicamentos sem arquivo aparecem com o selo **"Sem receita"** (só informativo); dá para anexar depois, editando.
+- `public/.user.ini` sobe o limite de upload do PHP para 10 MB (a HostGator lê esse arquivo). Em XAMPP/WAMP local, ajuste `upload_max_filesize` e `post_max_size` no `php.ini` se precisar.
+- **Backup:** as receitas ficam só em `storage/receitas/`. Inclua essa pasta no backup junto com o banco.
+
+## Ocorrências: fotos, ciente do responsável e impressão
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_010_ocorrencia_ciente.sql`
+**antes** de usar os arquivos novos (bancos novos já nascem certos pelo `schema.sql`).
+
+- **Fotos:** opcionais, até 3, só no momento do registro.
+- **Ciente pelo sistema:** o responsável marca "Li e estou ciente"; parecer e assinatura com o dedo são opcionais.
+- **Folha:** o botão **Imprimir** está sempre disponível. Sem ciente, a folha sai com espaço para parecer e assinatura; depois, a equipe marca *O responsável assinou na folha*.
+- **Um ciente por ocorrência**, pelo sistema ou pela folha: os dois valem. Não há edição nem exclusão.
+- A lista tem o filtro **Aguardando ciente** e períodos de até 5 anos. O admin continua vendo e imprimindo ocorrências de alunos inativos.
+- **Guarda de 5 anos:** o sistema não apaga ocorrências, fotos nem cientes. Faça backup do banco **e** de `storage/ocorrencias/` e `storage/receitas/`, e guarde as folhas assinadas. Nunca apague essas pastas num deploy.
+- `public/.user.ini` passou `post_max_size` para 30 MB.
