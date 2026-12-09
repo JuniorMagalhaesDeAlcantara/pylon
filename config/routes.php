@@ -102,7 +102,9 @@ return [
     'POST /mural/{id}/apagar'   => 'FeedController@apagar',   // admin ou professor autor
     // Relatórios (admin e professor; professor vê só as turmas dele)
     'GET /relatorios'           => 'RelatorioController@index',   // ?aba=frequencia|saude|portaria&de=&ate=&turma=
-    'GET /relatorios/csv'       => 'RelatorioController@csv',     // frequência em planilha
+    'GET /relatorios/imprimir'  => 'RelatorioController@imprimir', // relatório completo para imprimir/PDF
+    'GET /relatorios/xlsx'      => 'RelatorioController@xlsx',     // planilha Excel com todos os dados
+    'GET /relatorios/csv'       => 'RelatorioController@csv',      // o mesmo em CSV
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

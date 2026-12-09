@@ -1,5 +1,6 @@
 <?php
 $link = fn (array $extra = []): string => url('relatorios?' . http_build_query(array_filter($extra + $q + ['aba' => $aba])));
+$qs = http_build_query(array_filter($q));
 $pctClasse = fn (?int $p): string => $p === null ? 'off' : ($p < Relatorio::FREQ_MINIMA ? 'red' : ($p >= 90 ? 'sage' : ''));
 $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
 ?>
@@ -8,9 +9,31 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
         <h2 class="title">Relatórios</h2>
         <p class="sub"><?= e(fmt_data($de)) ?> a <?= e(fmt_data($ate)) ?> · <?= e($nomeTurma) ?></p>
     </div>
-    <button class="btn-sm secondary no-print" type="button" onclick="window.print()">🖨️ Imprimir</button>
 </div>
 
+<div class="actions rel-export no-print">
+    <a class="btn-sm" href="<?= e(url('relatorios/imprimir?' . $qs)) ?>">🖨️ Imprimir relatório completo</a>
+    <a class="btn-sm secondary" href="<?= e(url('relatorios/xlsx?' . $qs)) ?>">⬇️ Planilha Excel</a>
+</div>
+<p class="hint no-print">Imprimir e planilha trazem tudo do período e da turma escolhida: frequência, saúde e ocorrências<?= isset($abas['portaria']) ? ' e portaria' : '' ?>.</p>
+
+<?php if (count($turmas) > 1): ?>
+<form class="filtro-turma no-print" method="get" action="<?= url('relatorios') ?>">
+    <input type="hidden" name="aba" value="<?= e($aba) ?>">
+    <input type="hidden" name="de" value="<?= e($de) ?>">
+    <input type="hidden" name="ate" value="<?= e($ate) ?>">
+    <label for="f-turma"><span>🏫</span> Turma</label>
+    <select id="f-turma" name="turma" onchange="this.form.submit()">
+        <option value="0">Todas as turmas</option>
+        <?php foreach ($turmas as $id => $nome): ?>
+        <option value="<?= (int) $id ?>" <?= selected($turma === $id) ?>><?= e($nome) ?></option>
+        <?php endforeach; ?>
+    </select>
+    <noscript><button class="btn-sm" type="submit">Ver</button></noscript>
+</form>
+<?php endif; ?>
+
+<div class="section-h no-print"><span>Período</span></div>
 <div class="tabs no-print">
     <?php foreach ($atalhos as $rotulo => [$aDe, $aAte]): ?>
     <a class="tab <?= $aDe === $de && $aAte === $ate ? 'on' : '' ?>" href="<?= e($link(['de' => $aDe, 'ate' => $aAte])) ?>"><?= e($rotulo) ?></a>
@@ -19,17 +42,10 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
 
 <form class="filters no-print" method="get" action="<?= url('relatorios') ?>">
     <input type="hidden" name="aba" value="<?= e($aba) ?>">
+    <?php if ($turma): ?><input type="hidden" name="turma" value="<?= (int) $turma ?>"><?php endif; ?>
     <div class="line rel-datas">
         <label>De<input type="date" name="de" value="<?= e($de) ?>" max="<?= e(date('Y-m-d')) ?>"></label>
         <label>Até<input type="date" name="ate" value="<?= e($ate) ?>" max="<?= e(date('Y-m-d')) ?>"></label>
-    </div>
-    <div class="line">
-        <select name="turma" aria-label="Turma">
-            <option value="0">Todas as turmas</option>
-            <?php foreach ($turmas as $id => $nome): ?>
-            <option value="<?= (int) $id ?>" <?= selected($turma === $id) ?>><?= e($nome) ?></option>
-            <?php endforeach; ?>
-        </select>
         <button class="btn-sm" type="submit">Ver</button>
     </div>
 </form>
@@ -39,7 +55,6 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
     <a class="tab <?= $chave === $aba ? 'on' : '' ?>" href="<?= e($link(['aba' => $chave])) ?>"><?= e($rotulo) ?></a>
     <?php endforeach; ?>
 </div>
-<h3 class="print-only"><?= e($abas[$aba]) ?></h3>
 
 <?php if ($aba === 'frequencia'): ?>
     <div class="stats">
@@ -52,9 +67,12 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
     <?php if (!$freq['alunos']): ?>
         <div class="card empty">Nenhum aluno neste período.</div>
     <?php else: ?>
-        <div class="actions no-print" style="margin:0 0 4px">
-            <a class="btn-sm secondary" href="<?= e(url('relatorios/csv?' . http_build_query(array_filter($q)))) ?>">⬇️ Baixar planilha</a>
+        <div class="graf-grid">
+            <?= RelatorioGraficos::freqPorDia($freq, $de, $ate) ?>
+            <?= RelatorioGraficos::freqFaixas($freq) ?>
+            <?= RelatorioGraficos::freqPorTurma($freq) ?>
         </div>
+
         <?php
         $porTurma = [];
         foreach ($freq['alunos'] as $a) {
@@ -83,26 +101,43 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
     <div class="stats">
         <div class="stat red"><div class="num"><?= (int) $oc['total'] ?></div><div class="lbl">Ocorrências</div></div>
         <div class="stat"><div class="num"><?= (int) $oc['semCiente'] ?></div><div class="lbl">Sem ciente</div></div>
+        <div class="stat red"><div class="num"><?= (int) $oc['febre'] ?></div><div class="lbl">Febres</div></div>
         <div class="stat sage"><div class="num"><?= (int) $med['dadas'] ?></div><div class="lbl">Doses dadas</div></div>
+        <div class="stat"><div class="num"><?= (int) $med['naoDadas'] ?></div><div class="lbl">Doses não dadas</div></div>
+        <div class="stat"><div class="num"><?= (int) $oc['criancas'] ?></div><div class="lbl">Crianças com ocorrência</div></div>
     </div>
 
     <?php if ($oc['semCiente']): ?>
     <a class="tip warn no-print" href="<?= url('ocorrencias?ciente=pendente&dias=1826') ?>"><span>✍️</span><span class="grow"><strong><?= (int) $oc['semCiente'] ?> ocorrência(s) aguardando ciente</strong><small>Toque para ver e cobrar a família</small></span><span class="chev">›</span></a>
     <?php endif; ?>
 
-    <div class="section-h"><span>Ocorrências por tipo</span></div>
-    <?php if (!$oc['porTipo']): ?>
+    <div class="graf-grid">
+        <?= RelatorioGraficos::ocTipos($oc) ?>
+        <?= RelatorioGraficos::ocPorDia($oc, $de, $ate) ?>
+        <?= RelatorioGraficos::ocPorTurma($oc) ?>
+        <?= RelatorioGraficos::doses($med) ?>
+    </div>
+
+    <div class="section-h"><span>Ocorrências</span><span><?= (int) $oc['total'] ?></span></div>
+    <?php if (!$oc['lista']): ?>
         <div class="card empty">Nenhuma ocorrência no período.</div>
-    <?php else: $maior = max($oc['porTipo']); ?>
+    <?php else: ?>
     <div class="card list">
-        <?php foreach ($oc['porTipo'] as $tipo => $qtd): [$rotulo, $icone] = Ocorrencia::TIPOS[$tipo]; ?>
-        <div class="row">
-            <span class="oc-ico t-<?= e($tipo) ?>"><?= $icone ?></span>
-            <span class="grow"><strong><?= e($rotulo) ?></strong><span class="bar"><i class="red" style="width:<?= (int) round($qtd / $maior * 100) ?>%"></i></span></span>
-            <strong><?= (int) $qtd ?></strong>
-        </div>
+        <?php foreach (array_slice($oc['lista'], 0, Relatorio::LISTA_TELA) as $o): [$rotulo, $icone] = Ocorrencia::TIPOS[$o['tipo']]; ?>
+        <a class="row" href="<?= url('ocorrencias/' . (int) $o['id']) ?>">
+            <span class="oc-ico t-<?= e($o['tipo']) ?>"><?= $icone ?></span>
+            <span class="grow">
+                <strong><?= e($o['nome']) ?> · <?= e($rotulo) ?><?= $o['temperatura'] !== null ? ' · ' . e(Ocorrencia::fmtTemperatura($o['temperatura'])) : '' ?></strong>
+                <small><?= e(fmt_data($o['data_hora'])) ?> às <?= e(fmt_hora($o['data_hora'])) ?> · <?= e($o['turma']) ?> · <?= e(primeiro_nome($o['professor'])) ?></small>
+                <small><?= e(mb_strimwidth((string) $o['observacao'], 0, 90, '…')) ?></small>
+            </span>
+            <span class="badge <?= (int) $o['ciente'] ? 'sage' : 'red' ?>"><?= (int) $o['ciente'] ? 'Ciente' : 'Sem ciente' ?></span>
+        </a>
         <?php endforeach; ?>
     </div>
+    <?php if ($oc['total'] > Relatorio::LISTA_TELA): ?>
+    <p class="hint">Mostrando as <?= Relatorio::LISTA_TELA ?> mais recentes de <?= (int) $oc['total'] ?>. A impressão e a planilha trazem todas.</p>
+    <?php endif; ?>
 
     <div class="section-h"><span>Crianças com mais ocorrências</span></div>
     <div class="card list">
@@ -116,7 +151,7 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
     </div>
     <?php endif; ?>
 
-    <div class="section-h"><span>Remédios não dados</span><span><?= (int) $med['naoDadas'] ?></span></div>
+    <div class="section-h"><span>Remédios não dados</span><span><?= (int) $med['naoDadas'] ?> de <?= (int) ($med['dadas'] + $med['naoDadas']) ?> dose(s)</span></div>
     <?php if (!$med['lista']): ?>
         <div class="card empty"><?= $med['dadas'] ? 'Todas as doses do período foram dadas.' : 'Nenhuma dose registrada no período.' ?></div>
     <?php else: ?>
@@ -142,6 +177,8 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
     </div>
     <p class="hint"><?= (int) $port['ajustes'] ?> ajuste(s) manual(is) na chamada no período (criança sem QR ou registro corrigido).</p>
 
+    <div class="graf-grid"><?= RelatorioGraficos::portPorDia($port, $de, $ate) ?></div>
+
     <div class="section-h"><span>Saídas forçadas</span></div>
     <?php if (!$port['forcadas']): ?>
         <div class="card empty">Nenhuma saída forçada no período. 👍</div>
@@ -160,5 +197,3 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
     </div>
     <?php endif; ?>
 <?php endif; ?>
-
-<p class="hint print-only">Gerado pelo Pylon em <?= date('d/m/Y H:i') ?>.</p>

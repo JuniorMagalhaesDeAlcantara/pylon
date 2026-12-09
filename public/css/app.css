@@ -159,9 +159,24 @@ label em{font-style:normal;font-weight:600;color:var(--mut);font-size:12px;margi
 
 /* Relatórios */
 .rel-datas label{flex:1;min-width:0;margin:0;font-size:12px;color:var(--mut)}.rel-datas input{margin-top:4px}
+.rel-datas .btn-sm{align-self:flex-end;min-height:50px;padding:0 20px}
+.rel-export{margin:0 0 4px}.rel-export .btn-sm{flex:1 1 auto;min-height:46px;padding:0 16px}
+.filtro-turma{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border-radius:var(--r);background:var(--ps);border:2px solid var(--p);box-shadow:var(--sh)}
+.filtro-turma label{flex:none;font:800 16px var(--fh);color:var(--p2);display:flex;align-items:center;gap:6px}
+.filtro-turma select{flex:1;min-width:0;font-weight:800;border-color:var(--p)}
+/* gráficos dos relatórios (SVG gerado no servidor) */
+.graf-grid{display:grid;gap:12px;margin:0 0 14px}
+.graf{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px}
+.graf h4{font:800 15px var(--fh);margin:0 0 10px}
+.rosca{display:flex;align-items:center;gap:14px}
+.legenda{list-style:none;margin:0;padding:0;flex:1;min-width:0;font-size:13px}
+.legenda li{display:flex;align-items:center;gap:8px;padding:3px 0}
+.legenda i{flex:none;width:12px;height:12px;border-radius:4px}.legenda span{flex:1;min-width:0;overflow-wrap:anywhere}
+.legenda b{font-weight:800}.legenda em{font-style:normal;color:var(--mut);width:36px;text-align:right}
+@media(min-width:760px){.graf-grid{grid-template-columns:1fr 1fr}}
 .filters .line select{flex:1;min-width:0}
 .rel-abas{margin-top:-2px}
 .bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--p)}.bar i.sage{background:var(--mint)}.bar i.red{background:var(--co)}.bar i.off{background:transparent}
 .print-only{display:none}
-@media print{.no-print{display:none!important}.print-only{display:block}.card,.stat{box-shadow:none;break-inside:avoid}.row{min-height:0;padding:6px 12px}.content{max-width:none;padding:0}}
+@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.print-only{display:block}.card,.stat,.graf{box-shadow:none;break-inside:avoid}.row{min-height:0;padding:6px 12px}.content{max-width:none;padding:0}}
