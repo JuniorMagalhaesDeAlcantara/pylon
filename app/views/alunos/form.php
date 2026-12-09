@@ -48,8 +48,9 @@ $id = (int) ($aluno['id'] ?? 0);
     <?= field_err($erros, 'foto') ?>
     <p class="hint">JPG, PNG ou WebP, até 3 MB.</p>
 
-    <label for="obs">Alergias e cuidados <em>opcional</em></label>
+    <label for="obs">Observações gerais <em>opcional</em></label>
     <textarea id="obs" name="observacoes" maxlength="2000"><?= e($aluno['observacoes'] ?? '') ?></textarea>
+    <p class="hint">Alergias, restrições e contatos de emergência ficam na <?= $novo ? 'ficha de saúde (depois de salvar)' : '<a href="' . url("alunos/$id/saude") . '"><u>ficha de saúde</u></a>' ?>: lá a professora vê o alerta.</p>
 
     <button class="btn" type="submit"><?= $novo ? 'Salvar e continuar' : 'Salvar alterações' ?></button>
 </form>

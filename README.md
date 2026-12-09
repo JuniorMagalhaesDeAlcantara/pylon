@@ -189,3 +189,21 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 - **Portaria** (só admin): entradas, saídas, saídas forçadas (quem retirou, quem liberou e o motivo) e nº de ajustes manuais da chamada.
 - **Imprimir** usa o próprio navegador (esconde filtros e menus).
 - Professor vê só as turmas dele (`AccessControl`). O admin também vê alunos já inativos que tiveram presença no período.
+
+## Ficha de saúde e aviso de falta
+
+**Migração (uma vez, no banco existente):** rode `database/migracao_011_ficha_saude_faltas.sql`
+(bancos novos já nascem certos pelo `schema.sql`).
+
+**Ficha de saúde e emergência** (`/alunos/{id}/saude`)
+- Alergias (com marcação de **reação grave**), restrições alimentares, condições/cuidados, plano de saúde, pediatra, hospital e até 3 contatos de emergência (ordem de ligação).
+- Admin e responsável preenchem; professor só lê. Fica registrado quem atualizou e quando.
+- Os responsáveis/autorizados com telefone aparecem na ficha automaticamente (botão Ligar).
+- Alerta visível para a equipe: selos na chamada e na rotina, faixa no topo do perfil, da tela de rotina e da tela de dar remédio, e lista "Atenção à saúde" no painel do professor. Alergia grave fica em vermelho.
+- O antigo campo "Alergias e cuidados" do cadastro virou "Observações gerais". Ao preencher uma ficha nova, o admin vê o texto antigo para passar para os campos certos.
+
+**Aviso de falta** (`/faltas`, responsável)
+- Motivo (doente, consulta, viagem, família, outro) + recado opcional; um dia ou período (até 31 dias, com até 60 dias de antecedência). Quem tem mais de um filho marca vários de uma vez.
+- Não muda a chamada: aparece ao lado do aluno ("📩 Falta avisada") na chamada, na rotina, no perfil e no painel da equipe ("Faltas avisadas hoje").
+- Bloqueia aviso para hoje se a criança já passou pela portaria, e aviso que cruza outro já ativo.
+- O responsável pode cancelar enquanto o período não acabou (o registro fica, marcado como cancelado).

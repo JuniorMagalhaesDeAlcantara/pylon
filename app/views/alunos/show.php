@@ -14,6 +14,8 @@
     </div>
 </form>
 
+<?php require __DIR__ . '/../ficha/_alerta.php'; ?>
+
 <?php if ($user['tipo'] === 'admin'): ?>
 <div class="card">
     <h3>Responsáveis e autorizados</h3>
@@ -45,8 +47,15 @@
 <div class="card">
     <div class="vinc-top">
         <span class="grow"><h3 style="margin:0"><?= $ehHoje ? 'Hoje' : e(fmt_data($dia)) ?></h3><small><?= e(estado_texto($estado, $ehHoje, $interno)) ?></small></span>
-        <?= estado_badge($estado['estado']) ?>
+        <?= $falta && $estado['estado'] === 'ausente' ? falta_badge($falta, 'ausente') : estado_badge($estado['estado']) ?>
     </div>
+    <?php if ($falta): ?>
+    <p class="falta-box">📩 <?= $user['tipo'] === 'responsavel' ? 'Você avisou' : 'A família avisou' ?>: <strong><?= e(AvisoFalta::texto($falta)) ?></strong>
+        <small><?= e(primeiro_nome($falta['autor'])) ?> · <?= e(fmt_quando($falta['criado_em'])) ?><?= $falta['dia_inicio'] !== $falta['dia_fim'] ? ' · período ' . e(AvisoFalta::periodo($falta)) : '' ?></small></p>
+    <?php endif; ?>
+    <?php if ($user['tipo'] === 'responsavel' && $ehHoje && !$falta && $estado['estado'] === 'ausente'): ?>
+    <div class="actions"><a class="btn-sm secondary" href="<?= url('faltas?aluno=' . (int) $aluno['id']) ?>">📩 Avisar que não vem</a></div>
+    <?php endif; ?>
     <?php if ($movs): ?>
     <div style="margin-top:8px">
         <?php foreach ($movs as $m): ?>
@@ -75,6 +84,19 @@
         <?php endif; ?>
     <?php endif; ?>
 </div>
+
+<a class="card ficha-card" href="<?= url('alunos/' . (int) $aluno['id'] . '/saude') ?>">
+    <span class="ico c">🩺</span>
+    <span class="grow">
+        <strong>Ficha de saúde e emergência</strong>
+        <?php if (!$ficha['existe']): ?>
+        <small class="ficha-pend">Ainda não preenchida<?= $user['tipo'] !== 'professor' ? ' · toque para preencher' : '' ?></small>
+        <?php else: ?>
+        <small><?= $alertaSaude ? 'Alergias e cuidados · contatos · plano' : 'Sem alergias informadas · contatos · plano' ?> · atualizada <?= e(fmt_data($ficha['atualizado_em'])) ?></small>
+        <?php endif; ?>
+    </span>
+    <span class="chev">›</span>
+</a>
 
 <?php if (!empty($aluno['observacoes'])): ?>
 <div class="card">

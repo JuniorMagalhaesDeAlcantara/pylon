@@ -11,9 +11,12 @@ $editavel = $estado['estado'] !== 'ausente';
     <?= avatar($aluno['nome'], $aluno['foto'], 'alunos', 'lg') ?>
 </div>
 
+<?php require __DIR__ . '/../ficha/_alerta.php'; ?>
+
 <?php if (!$editavel): ?>
     <div class="card">
         <h3>Aluno ausente hoje</h3>
+        <?php if ($falta): ?><p class="falta-box">📩 A família avisou: <strong><?= e(AvisoFalta::texto($falta)) ?></strong></p><?php endif; ?>
         <p class="hint">A rotina só é registrada de quem está na creche. Se <?= e(primeiro_nome($aluno['nome'])) ?> veio e o QR não foi lido, marque a presença na chamada.</p>
         <div class="actions"><a class="btn-sm" href="<?= url('chamada?turma=' . (int) $aluno['turma_id'] . '#aluno-' . $id) ?>">Ir para a chamada</a></div>
     </div>

@@ -5,6 +5,7 @@ $ausente = $estado['estado'] === 'ausente';
 <a class="back" href="<?= url($voltarUrl) ?>">‹ Voltar</a>
 <h2 class="title">Registrar dose</h2>
 <p class="sub">💊 <?= e($med['nome']) ?><?= $med['dosagem'] ? ' · ' . e($med['dosagem']) : '' ?> · <?= e($med['aluno']) ?></p>
+<?php require __DIR__ . '/../ficha/_alerta.php'; ?>
 
 <?php if (!$med['ativo']): ?>
     <div class="card empty">Este tratamento está encerrado.</div>

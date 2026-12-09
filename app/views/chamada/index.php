@@ -19,6 +19,7 @@
     <div class="stat"><div class="num"><?= (int) $resumo['saiu'] ?></div><div class="lbl">Já saíram</div></div>
     <div class="stat red"><div class="num"><?= (int) $resumo['ausentes'] ?></div><div class="lbl">Ausentes</div></div>
 </div>
+<?php if ($avisadas): ?><p class="hint" style="margin:0 2px 10px">📩 <?= (int) $avisadas ?> ausência(s) avisada(s) pela família</p><?php endif; ?>
 
 <?php if (!$porTurma): ?>
     <div class="card empty">Nenhum aluno para mostrar.</div>
@@ -35,13 +36,17 @@
             <span class="grow">
                 <strong><?= e($a['nome']) ?></strong>
                 <small><?= e(estado_texto($a, $ehHoje)) ?></small>
+                <?php if ($f = $faltas[(int) $a['id']] ?? null): ?>
+                <small class="falta-txt"><?= e(AvisoFalta::MOTIVOS[$f['motivo']][0] ?? '📩') ?> <?= e(AvisoFalta::texto($f)) ?> — <?= e(primeiro_nome($f['autor'])) ?>, <?= e(fmt_quando($f['criado_em'])) ?></small>
+                <?php endif; ?>
+                <?= saude_badges($alertas[(int) $a['id']] ?? null) ?>
                 <?php if ($a['manual']): ?>
                 <small>Ajuste manual<?= $a['ajuste_por'] ? ' por ' . e(primeiro_nome($a['ajuste_por'])) : '' ?> às <?= e(fmt_hora($a['ajuste_em'])) ?><?= $a['ajuste_motivo'] ? ' · ' . e($a['ajuste_motivo']) : '' ?></small>
                 <?php endif; ?>
             </span>
         </a>
         <div class="acoes">
-            <?= estado_badge($a['estado']) ?>
+            <?= $a['estado'] === 'ausente' && isset($faltas[(int) $a['id']]) ? falta_badge($faltas[(int) $a['id']], 'ausente') : estado_badge($a['estado']) ?>
             <form method="post" action="<?= url('chamada/ajuste') ?>">
                 <?= csrf_field() ?>
                 <input type="hidden" name="aluno_id" value="<?= (int) $a['id'] ?>">

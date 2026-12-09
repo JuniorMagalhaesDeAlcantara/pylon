@@ -26,6 +26,10 @@ return [
     'POST /alunos/{id}/vinculos'                         => 'AlunoController@vincular',
     'POST /alunos/{id}/vinculos/{vinculo}'               => 'AlunoController@atualizarVinculo',
     'POST /alunos/{id}/vinculos/{vinculo}/remover'       => 'AlunoController@removerVinculo',
+    // Ficha de saúde e emergência (ver: quem vê o aluno; editar: admin e responsável)
+    'GET /alunos/{id}/saude'                             => 'FichaController@show',
+    'GET /alunos/{id}/saude/editar'                      => 'FichaController@edit',
+    'POST /alunos/{id}/saude'                            => 'FichaController@update',
     // Turmas
     'GET /turmas'               => 'TurmaController@index',
     'GET /turmas/novo'          => 'TurmaController@create',
@@ -56,6 +60,10 @@ return [
     'GET /chamada'              => 'ChamadaController@index',
     // Sprint 5: ajuste manual da chamada (admin e professor)
     'POST /chamada/ajuste'      => 'ChamadaController@ajustar',
+    // Aviso de falta pelo responsável (aparece na chamada)
+    'GET /faltas'               => 'FaltaController@index',
+    'POST /faltas'              => 'FaltaController@store',
+    'POST /faltas/{id}/cancelar' => 'FaltaController@cancelar',
     // Sprint 6: rotina diária (admin e professor)
     'GET /rotina'               => 'RotinaController@index',
     'GET /rotina/{id}'          => 'RotinaController@aluno',

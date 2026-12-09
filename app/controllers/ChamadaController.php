@@ -28,8 +28,13 @@ class ChamadaController extends Controller
         foreach ($alunos as $a) {
             $porTurma[$a['turma']][] = $a;
         }
+        $ids = array_map(fn ($a) => (int) $a['id'], $alunos);
+        $faltas = AvisoFalta::doDia($ids, $dia);
         $this->view('chamada/index', [
             'dia'      => $dia,
+            'faltas'   => $faltas,
+            'avisadas' => count(array_filter($alunos, fn ($a) => $a['estado'] === 'ausente' && isset($faltas[(int) $a['id']]))),
+            'alertas'  => FichaSaude::alertas($ids),
             'ehHoje'   => $dia === date('Y-m-d'),
             'turma'    => $turma,
             'turmas'   => $turmas,

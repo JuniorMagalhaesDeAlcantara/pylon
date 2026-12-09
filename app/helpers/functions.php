@@ -170,3 +170,50 @@ function url_absoluta(string $path): ?string
     }
     return $base === '' ? null : $base . url($path);
 }
+
+// ---------- Ficha de saúde e aviso de falta ----------
+
+/** Telefone com DDD: 10 a 13 dígitos (aceita +55, espaços, traços, parênteses). */
+function tel_valido(string $tel): bool
+{
+    $n = strlen(preg_replace('/\D/', '', $tel));
+    return $n >= 10 && $n <= 13;
+}
+
+/** href="tel:..." só com dígitos e +. */
+function tel_link(string $tel): string
+{
+    return 'tel:' . preg_replace('/[^\d+]/', '', $tel);
+}
+
+/** Selos de saúde nas listas (chamada, rotina, painel). $alerta vem de FichaSaude::alertas(). */
+function saude_badges(?array $alerta): string
+{
+    if (!$alerta) {
+        return '';
+    }
+    $b = [];
+    if ($alerta['alergia_grave']) {
+        $b[] = '<span class="badge grave" title="' . e($alerta['alergias']) . '">⚠️ Alergia grave</span>';
+    } elseif ($alerta['alergias']) {
+        $b[] = '<span class="badge coral" title="' . e($alerta['alergias']) . '">⚠️ Alergia</span>';
+    }
+    if ($alerta['restricoes']) {
+        $b[] = '<span class="badge amber" title="' . e($alerta['restricoes']) . '">🍽️ Restrição</span>';
+    }
+    if ($alerta['cuidados']) {
+        $b[] = '<span class="badge lilac" title="' . e($alerta['cuidados']) . '">❗ Cuidados</span>';
+    }
+    return '<span class="badges">' . implode('', $b) . '</span>';
+}
+
+/** Selo "Falta avisada" (ou "Avisou falta" se a criança veio mesmo assim). */
+function falta_badge(?array $aviso, string $estado): string
+{
+    if (!$aviso) {
+        return '';
+    }
+    return $estado === 'ausente'
+        ? '<span class="badge amber">📩 Falta avisada</span>'
+        : '<span class="badge off">📩 Tinha aviso de falta</span>';
+}

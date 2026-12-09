@@ -53,6 +53,10 @@ class AlunoController extends Controller
             'ocorrencias'  => Ocorrencia::doDia($id, $dia),
             'medicamentos' => Medicamento::doAluno($id, true),
             'doses'        => Medicamento::doDia($id, $dia),
+            // Ficha de saúde (alerta no topo) e aviso de falta da família no dia consultado
+            'ficha'        => FichaSaude::buscar($id),
+            'alertaSaude'  => FichaSaude::alertaDe($id),
+            'falta'        => AvisoFalta::doDia([$id], $dia)[$id] ?? null,
         ]);
     }
 

@@ -180,3 +180,23 @@ label em{font-style:normal;font-weight:600;color:var(--mut);font-size:12px;margi
 .bar i{display:block;height:100%;border-radius:3px;background:var(--p)}.bar i.sage{background:var(--mint)}.bar i.red{background:var(--co)}.bar i.off{background:transparent}
 .print-only{display:none}
 @media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}.no-print{display:none!important}.print-only{display:block}.card,.stat,.graf{box-shadow:none;break-inside:avoid}.row{min-height:0;padding:6px 12px}.content{max-width:none;padding:0}}
+
+/* Ficha de saúde e aviso de falta */
+.badge.amber{background:var(--suns);color:var(--sunt)}.badge.lilac{background:var(--lis);color:#5546C9}
+.badge.grave{background:var(--co);color:#fff}
+.saude-alerta{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 16px;border-radius:18px;background:var(--cos);color:var(--cot);border:2px solid #FFC9C2}
+.saude-alerta strong{display:block;font-weight:800;overflow-wrap:anywhere}.saude-alerta small{display:block;color:var(--ink);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.saude-alerta.grave{background:var(--co);color:#fff;border-color:var(--cot)}.saude-alerta.grave small,.saude-alerta.grave .chev{color:#fff}
+.saude-alerta-ico{flex:none;font-size:26px;line-height:1}
+.ficha-card{display:flex;align-items:center;gap:12px;color:inherit}.ficha-card strong{display:block;font:800 17px var(--fh)}.ficha-card small{display:block;color:var(--mut);font-size:13px}
+.ficha-card .ficha-pend{color:var(--sunt);font-weight:800}
+.ficha-kv{grid-template-columns:auto 1fr}.ficha-kv dd{font-weight:700}
+.tel-row{padding:10px 0;min-height:0}.tel-row .btn-sm{min-height:38px;padding:0 12px}
+.ordem{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ps);color:var(--p2);font:800 14px var(--fh)}
+.contato-linha{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.contato-linha:last-child{border-bottom:0}
+.contato-linha .ordem{margin-top:11px}.contato-linha input{margin-bottom:8px}.contato-linha .two{gap:0 8px}
+.grave-choice:has(input:checked){border-color:var(--co);background:var(--cos)}
+.falta-txt{color:var(--sunt)!important;font-weight:700!important}
+.falta-box{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--suns);color:var(--sunt);font-size:14px}.falta-box strong{color:var(--ink)}.falta-box small{display:block;color:var(--mut)}
+.choice .avatar{width:38px;height:38px;font-size:15px}
+@media print{.saude-alerta.grave{border:3px solid #000}.tel-row{padding:4px 0}}

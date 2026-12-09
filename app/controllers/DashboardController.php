@@ -7,7 +7,14 @@ class DashboardController extends Controller
     {
         $user = Auth::requireLogin();
         $cham = Chamada::doDia(AccessControl::alunosPermitidos($user), date('Y-m-d'));
-        $this->view('dashboard/index', ['resumo' => $cham['resumo'], 'alunos' => $cham['alunos']]);
+        $ids = array_map(fn ($a) => (int) $a['id'], $cham['alunos']);
+        $this->view('dashboard/index', [
+            'resumo'  => $cham['resumo'],
+            'alunos'  => $cham['alunos'],
+            'faltas'  => AvisoFalta::doDia($ids, date('Y-m-d')),
+            // painel do professor lista os alertas de saúde da turma (admin vê nas listas)
+            'alertas' => $user['tipo'] === 'professor' ? FichaSaude::alertas($ids) : [],
+        ]);
     }
 
     /** Atalho dos cadastros (a barra de baixo do admin ficou com 5 itens). */

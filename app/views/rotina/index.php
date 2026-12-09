@@ -50,8 +50,9 @@ foreach ($lista as $a) {
             <span class="mini" aria-label="Itens já registrados">
                 <?php foreach ($mini as [$icone, $ok]): ?><span class="<?= $ok ? 'ok' : '' ?>"><?= $icone ?></span><?php endforeach; ?>
             </span>
+            <?= saude_badges($alertas[(int) $a['id']] ?? null) ?>
         </span>
-        <?= estado_badge($a['estado']) ?>
+        <?= $a['estado'] === 'ausente' && isset($faltas[(int) $a['id']]) ? falta_badge($faltas[(int) $a['id']], 'ausente') : estado_badge($a['estado']) ?>
     </a>
     <?php endforeach; ?>
 </div>

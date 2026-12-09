@@ -40,6 +40,8 @@ class RotinaController extends Controller
             'turmas'   => $turmas,
             'porTurma' => $porTurma,
             'resumos'  => Rotina::resumoDosAlunos(array_map(fn ($a) => (int) $a['id'], $alunos), $hoje),
+            'alertas'  => FichaSaude::alertas(array_map(fn ($a) => (int) $a['id'], $alunos)),
+            'faltas'   => AvisoFalta::doDia(array_map(fn ($a) => (int) $a['id'], $alunos), $hoje),
         ]);
     }
 
@@ -78,6 +80,8 @@ class RotinaController extends Controller
             'atividades' => Rotina::atividades(),
             'anterior'   => $anterior,
             'proximo'    => $proximo,
+            'alertaSaude' => FichaSaude::alertaDe($id),
+            'falta'      => AvisoFalta::doDia([$id], $hoje)[$id] ?? null,
         ]);
     }
 

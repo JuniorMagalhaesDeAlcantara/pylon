@@ -168,6 +168,8 @@ class MedicamentoController extends Controller
         $med = $this->medDoUsuario($user, $id);
         $this->view('medicamentos/administrar', [
             'med'    => $med,
+            'aluno'  => ['id' => (int) $med['aluno_id']],
+            'alertaSaude' => FichaSaude::alertaDe((int) $med['aluno_id']),
             'estado' => Chamada::estadoEfetivo([(int) $med['aluno_id']], date('Y-m-d'))[(int) $med['aluno_id']],
             'voltar' => $this->voltar($_GET['voltar'] ?? ''),
             'erros'  => [], 'old' => ['resultado' => '', 'observacao' => ''],
