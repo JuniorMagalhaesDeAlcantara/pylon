@@ -100,6 +100,9 @@ return [
     'POST /mural/{id}/curtir'   => 'FeedController@curtir',
     'POST /mural/{id}/fixar'    => 'FeedController@fixar',    // admin
     'POST /mural/{id}/apagar'   => 'FeedController@apagar',   // admin ou professor autor
+    // Relatórios (admin e professor; professor vê só as turmas dele)
+    'GET /relatorios'           => 'RelatorioController@index',   // ?aba=frequencia|saude|portaria&de=&ate=&turma=
+    'GET /relatorios/csv'       => 'RelatorioController@csv',     // frequência em planilha
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

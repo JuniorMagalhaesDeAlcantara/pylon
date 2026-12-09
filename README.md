@@ -176,3 +176,16 @@ como entrar (troca obrigatória da senha) e o passo a passo para ter o ícone no
 =======
 >>>>>>> 97805b77414bebb6bccd0c3bd7a219ecf39f8093
 >>>>>>> d028e9cda7d8aad2384726761bc37767e3920793
+
+## Relatórios
+
+`/relatorios` (atalho **Relatórios** no Início) — admin e professor. Sem migração: só lê o que já existe.
+
+- **Período:** atalhos (Este mês, Mês passado, 7 e 30 dias, Este ano) ou datas livres, até 1 ano. Filtro por turma.
+- **Frequência:** presenças, faltas e % por aluno, agrupado por turma. Usa a mesma regra da Chamada (QR + ajuste manual).
+  *Dia de aula* = dia em que pelo menos uma criança veio, então feriados e fins de semana não viram falta. Abaixo de 75% fica em vermelho.
+  **Baixar planilha** gera um CSV (`/relatorios/csv`) que abre direto no Excel.
+- **Saúde:** ocorrências por tipo, crianças com mais ocorrências, quantas aguardam ciente e remédios não dados (com o motivo).
+- **Portaria** (só admin): entradas, saídas, saídas forçadas (quem retirou, quem liberou e o motivo) e nº de ajustes manuais da chamada.
+- **Imprimir** usa o próprio navegador (esconde filtros e menus).
+- Professor vê só as turmas dele (`AccessControl`). O admin também vê alunos já inativos que tiveram presença no período.
