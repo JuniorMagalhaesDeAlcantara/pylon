@@ -121,8 +121,76 @@ class Pessoa
         Database::pdo()->prepare('UPDATE pessoas SET qr_code_hash = ? WHERE id = ?')->execute([self::gerarToken(), $id]);
     }
 
+    /**
+     * Ativa/desativa a pessoa E o login ligado a ela (se houver).
+     * Desativar: o QR deixa de valer, o login para de entrar (a sessão aberta cai no próximo clique)
+     * e o celular para de receber push.
+     */
     public static function setAtivo(int $id, bool $ativo): void
     {
-        Database::pdo()->prepare('UPDATE pessoas SET ativo = ? WHERE id = ?')->execute([(int) $ativo, $id]);
+        $pdo = Database::pdo();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('UPDATE pessoas SET ativo = ? WHERE id = ?')->execute([(int) $ativo, $id]);
+            $st = $pdo->prepare('SELECT usuario_id FROM pessoas WHERE id = ?');
+            $st->execute([$id]);
+            $usuarioId = (int) $st->fetchColumn();
+            if ($usuarioId > 0) {
+                $pdo->prepare("UPDATE usuarios SET ativo = ? WHERE id = ? AND tipo = 'responsavel'")->execute([(int) $ativo, $usuarioId]);
+                if (!$ativo) {
+                    $pdo->prepare('DELETE FROM push_inscricoes WHERE usuario_id = ?')->execute([$usuarioId]);
+                }
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /** Já trouxe ou buscou alguma criança? Então tem histórico e não pode ser excluída (só desativada). */
+    public static function temHistorico(int $id): bool
+    {
+        $st = Database::pdo()->prepare('SELECT 1 FROM movimentacoes WHERE pessoa_id = ? LIMIT 1');
+        $st->execute([$id]);
+        return (bool) $st->fetchColumn();
+    }
+
+    /**
+     * Exclui de vez (só sem histórico). Os vínculos com alunos somem junto (ON DELETE CASCADE).
+     * O login do responsável também é apagado; se ele já tiver registros que o banco precisa
+     * manter (ciência de ocorrência, aviso de falta etc.), o login fica só desativado.
+     * @return bool true = login apagado (ou não havia login); false = login ficou desativado
+     */
+    public static function excluir(int $id): bool
+    {
+        $pdo = Database::pdo();
+        $st = $pdo->prepare('SELECT usuario_id FROM pessoas WHERE id = ?');
+        $st->execute([$id]);
+        $usuarioId = (int) $st->fetchColumn();
+
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare('DELETE FROM pessoas WHERE id = ?')->execute([$id]);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        if ($usuarioId <= 0) {
+            return true;
+        }
+
+        $pdo->prepare('DELETE FROM push_inscricoes WHERE usuario_id = ?')->execute([$usuarioId]);
+        try {
+            $pdo->prepare("DELETE FROM usuarios WHERE id = ? AND tipo = 'responsavel'")->execute([$usuarioId]);
+            return true;
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '23000') {
+                throw $e;
+            }
+            $pdo->prepare("UPDATE usuarios SET ativo = 0 WHERE id = ? AND tipo = 'responsavel'")->execute([$usuarioId]);
+            return false;
+        }
     }
 }

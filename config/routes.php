@@ -45,6 +45,7 @@ return [
     'GET /pessoas/{id}/editar'  => 'PessoaController@edit',
     'POST /pessoas/{id}'        => 'PessoaController@update',
     'POST /pessoas/{id}/ativo'  => 'PessoaController@ativo',
+    'POST /pessoas/{id}/excluir' => 'PessoaController@excluir',
     'POST /pessoas/{id}/qr'     => 'PessoaController@regenerarQr',
     'GET /pessoas/{id}/cartao'  => 'PessoaController@cartao',
     // Responsável logado: o próprio QR

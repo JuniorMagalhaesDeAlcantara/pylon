@@ -15,7 +15,7 @@ class PessoaController extends Controller
     {
         Auth::requireRole('admin');
         $pessoa = Pessoa::buscar($id) ?? Controller::renderError(404);
-        $this->view('pessoas/show', ['pessoa' => $pessoa, 'alunos' => Pessoa::alunos($id)]);
+        $this->view('pessoas/show', ['pessoa' => $pessoa, 'alunos' => Pessoa::alunos($id), 'temHistorico' => Pessoa::temHistorico($id)]);
     }
 
     public function create(): void
@@ -98,9 +98,25 @@ class PessoaController extends Controller
         $pessoa = Pessoa::buscar($id) ?? Controller::renderError(404);
         Pessoa::setAtivo($id, !$pessoa['ativo']);
         flash($pessoa['ativo']
-            ? 'Pessoa desativada. O QR dela deixou de valer; o histórico foi mantido.'
-            : 'Pessoa reativada. O QR voltou a valer.');
+            ? 'Pessoa desativada. O QR e o login dela deixaram de valer; o histórico foi mantido.'
+            : 'Pessoa reativada. O QR e o login voltaram a valer.');
         $this->redirect("pessoas/$id");
+    }
+
+    /** POST /pessoas/{id}/excluir — só para quem nunca trouxe/buscou criança. */
+    public function excluir(int $id): void
+    {
+        Auth::requireRole('admin');
+        csrf_check();
+        $pessoa = Pessoa::buscar($id) ?? Controller::renderError(404);
+        if (Pessoa::temHistorico($id)) {
+            flash('Esta pessoa já trouxe ou buscou criança: o histórico da portaria precisa ser mantido. Use "Desativar pessoa".', 'erro');
+            $this->redirect("pessoas/$id");
+        }
+        $loginApagado = Pessoa::excluir($id);
+        flash('Cadastro de ' . $pessoa['nome'] . ' excluído.'
+            . ($pessoa['usuario_id'] && !$loginApagado ? ' O login tinha registros no sistema, então foi desativado em vez de apagado.' : ''));
+        $this->redirect('pessoas');
     }
 
     public function regenerarQr(int $id): void

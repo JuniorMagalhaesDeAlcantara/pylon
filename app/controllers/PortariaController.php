@@ -34,6 +34,11 @@ class PortariaController extends Controller
             flash('QR Code inválido, desconhecido ou de cadastro inativo.', 'erro');
             $this->redirect('portaria');
         }
+        // Sem nenhuma criança autorizada (desvinculada, sem "pode buscar" ou aluno inativo), o QR não vale.
+        if (!Movimentacao::criancasAutorizadas((int) $pessoa['id'])) {
+            flash('QR recusado: ' . $pessoa['nome'] . ' não está autorizada a trazer ou buscar nenhuma criança.', 'erro');
+            $this->redirect('portaria');
+        }
         $_SESSION['scan'] = ['pessoa_id' => (int) $pessoa['id'], 'at' => time()];
         $this->redirect('portaria/confirmar');
     }

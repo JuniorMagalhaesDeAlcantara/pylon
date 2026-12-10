@@ -60,15 +60,24 @@ $conteudoQr = Pessoa::QR_PREFIXO . $pessoa['qr_code_hash'];
 </div>
 
 <form method="post" action="<?= url("pessoas/$id/ativo") ?>" class="card"
-      onsubmit="return confirm('<?= $pessoa['ativo'] ? 'Desativar esta pessoa? O QR dela deixa de valer.' : 'Reativar esta pessoa?' ?>')">
+      onsubmit="return confirm('<?= $pessoa['ativo'] ? 'Desativar esta pessoa? O QR e o login dela no app deixam de valer.' : 'Reativar esta pessoa?' ?>')">
     <?= csrf_field() ?>
     <?php if ($pessoa['ativo']): ?>
-        <p class="hint" style="margin:0 0 10px">Use quando a autorização for revogada. O histórico de entradas e saídas continua guardado.</p>
+        <p class="hint" style="margin:0 0 10px">Use quando a autorização for revogada: o QR para de valer, o login do app é bloqueado e o celular para de receber avisos. O histórico de entradas e saídas continua guardado.</p>
         <button class="btn danger inline" type="submit">Desativar pessoa</button>
     <?php else: ?>
         <button class="btn secondary inline" type="submit">Reativar pessoa</button>
     <?php endif; ?>
 </form>
+
+<?php if (empty($temHistorico)): ?>
+<form method="post" action="<?= url("pessoas/$id/excluir") ?>" class="card"
+      onsubmit="return confirm('Excluir <?= e(addslashes($pessoa['nome'])) ?> de vez? Os vínculos com as crianças<?= $pessoa['usuario_id'] ? ' e o login do app' : '' ?> também serão apagados. Não dá para desfazer.')">
+    <?= csrf_field() ?>
+    <p class="hint" style="margin:0 0 10px">Esta pessoa nunca trouxe nem buscou criança, então pode ser excluída (ex.: cadastro feito por engano).<?= $pessoa['usuario_id'] ? ' O login dela no app deixa de funcionar.' : '' ?></p>
+    <button class="btn danger inline" type="submit">Excluir pessoa</button>
+</form>
+<?php endif; ?>
 
 <script src="<?= url('js/qrcode.js') ?>"></script>
 <script src="<?= url('js/qr-render.js') ?>"></script>
