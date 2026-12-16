@@ -101,6 +101,9 @@ return [
     'POST /push/inscrever'            => 'PushController@inscrever',
     'POST /push/cancelar'             => 'PushController@cancelar',
     'POST /push/teste'                => 'PushController@teste',
+    'POST /push/erro'                 => 'PushController@erro',
+    'GET /push/diagnostico'           => 'PushController@diagnostico',      // admin
+    'POST /push/diagnostico/teste'    => 'PushController@diagnosticoTeste', // admin
     // ---- Sprint 9: mural (feed) + agenda ----
     'GET /mural'                => 'FeedController@index',
     'GET /mural/mais'           => 'FeedController@mais',

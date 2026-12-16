@@ -7,10 +7,10 @@
     <a class="btn inline" href="<?= url('turmas/novo') ?>">+ Nova</a>
 </div>
 
-<div class="tabs">
-    <a class="tab <?= !$inativas ? 'on' : '' ?>" href="<?= url('turmas') ?>">Ativas</a>
-    <a class="tab <?= $inativas ? 'on' : '' ?>" href="<?= url('turmas?status=inativas') ?>">Desativadas</a>
-</div>
+<?= abas_nav([
+    ['Ativas', url('turmas'), !$inativas],
+    ['Desativadas', url('turmas?status=inativas'), (bool) $inativas],
+], 'Situação das turmas') ?>
 
 <?php if (!$turmas): ?>
     <div class="card empty"><?= $inativas ? 'Nenhuma turma desativada.' : 'Nenhuma turma cadastrada ainda. Comece criando a primeira.' ?></div>

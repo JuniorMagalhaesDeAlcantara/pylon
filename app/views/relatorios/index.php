@@ -4,57 +4,56 @@ $qs = http_build_query(array_filter($q));
 $pctClasse = fn (?int $p): string => $p === null ? 'off' : ($p < Relatorio::FREQ_MINIMA ? 'red' : ($p >= 90 ? 'sage' : ''));
 $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
 ?>
+<?php
+$presetAtivo = '';
+foreach ($atalhos as $rotulo => [$aDe, $aAte]) {
+    if ($aDe === $de && $aAte === $ate) { $presetAtivo = $rotulo; break; }
+}
+?>
 <div class="head">
     <div>
         <h2 class="title">Relatórios</h2>
-        <p class="sub"><?= e(fmt_data($de)) ?> a <?= e(fmt_data($ate)) ?> · <?= e($nomeTurma) ?></p>
+        <p class="sub"><?= e($presetAtivo ?: fmt_data($de) . ' a ' . fmt_data($ate)) ?> · <?= e($nomeTurma) ?></p>
+    </div>
+    <div class="head-acoes no-print">
+        <a class="btn-sm secondary" href="<?= e(url('relatorios/imprimir?' . $qs)) ?>" title="Relatório completo do período e da turma">🖨️ Imprimir</a>
+        <a class="btn-sm secondary" href="<?= e(url('relatorios/xlsx?' . $qs)) ?>" title="Planilha com tudo do período e da turma">⬇️ Excel</a>
     </div>
 </div>
 
-<div class="actions rel-export no-print">
-    <a class="btn-sm" href="<?= e(url('relatorios/imprimir?' . $qs)) ?>">🖨️ Imprimir relatório completo</a>
-    <a class="btn-sm secondary" href="<?= e(url('relatorios/xlsx?' . $qs)) ?>">⬇️ Planilha Excel</a>
-</div>
-<p class="hint no-print">Imprimir e planilha trazem tudo do período e da turma escolhida: frequência, saúde e ocorrências<?= isset($abas['portaria']) ? ' e portaria' : '' ?>.</p>
-
-<?php if (count($turmas) > 1): ?>
-<form class="filtro-turma no-print" method="get" action="<?= url('relatorios') ?>">
+<form class="filters rel-filtros no-print" method="get" action="<?= url('relatorios') ?>">
     <input type="hidden" name="aba" value="<?= e($aba) ?>">
-    <input type="hidden" name="de" value="<?= e($de) ?>">
-    <input type="hidden" name="ate" value="<?= e($ate) ?>">
-    <label for="f-turma"><span>🏫</span> Turma</label>
-    <select id="f-turma" name="turma" onchange="this.form.submit()">
-        <option value="0">Todas as turmas</option>
-        <?php foreach ($turmas as $id => $nome): ?>
-        <option value="<?= (int) $id ?>" <?= selected($turma === $id) ?>><?= e($nome) ?></option>
-        <?php endforeach; ?>
-    </select>
-    <noscript><button class="btn-sm" type="submit">Ver</button></noscript>
-</form>
-<?php endif; ?>
-
-<div class="section-h no-print"><span>Período</span></div>
-<div class="tabs no-print">
-    <?php foreach ($atalhos as $rotulo => [$aDe, $aAte]): ?>
-    <a class="tab <?= $aDe === $de && $aAte === $ate ? 'on' : '' ?>" href="<?= e($link(['de' => $aDe, 'ate' => $aAte])) ?>"><?= e($rotulo) ?></a>
-    <?php endforeach; ?>
-</div>
-
-<form class="filters no-print" method="get" action="<?= url('relatorios') ?>">
-    <input type="hidden" name="aba" value="<?= e($aba) ?>">
-    <?php if ($turma): ?><input type="hidden" name="turma" value="<?= (int) $turma ?>"><?php endif; ?>
-    <div class="line rel-datas">
+    <div class="rel-campos">
+        <?php if (count($turmas) > 1): ?>
+        <label>Turma
+            <select name="turma">
+                <option value="0">Todas as turmas</option>
+                <?php foreach ($turmas as $id => $nome): ?>
+                <option value="<?= (int) $id ?>" <?= selected($turma === $id) ?>><?= e($nome) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
+        <?php elseif ($turma): ?>
+        <input type="hidden" name="turma" value="<?= (int) $turma ?>">
+        <?php endif; ?>
+        <label>Período
+            <select data-periodo>
+                <?php foreach ($atalhos as $rotulo => [$aDe, $aAte]): ?>
+                <option value="<?= e($aDe . '|' . $aAte) ?>" <?= selected($presetAtivo === $rotulo) ?>><?= e($rotulo) ?></option>
+                <?php endforeach; ?>
+                <option value="custom" <?= selected($presetAtivo === '') ?>>Escolher datas…</option>
+            </select>
+        </label>
+    </div>
+    <div class="line rel-datas" data-datas <?= $presetAtivo !== '' ? 'hidden' : '' ?>>
         <label>De<input type="date" name="de" value="<?= e($de) ?>" max="<?= e(date('Y-m-d')) ?>"></label>
         <label>Até<input type="date" name="ate" value="<?= e($ate) ?>" max="<?= e(date('Y-m-d')) ?>"></label>
         <button class="btn-sm" type="submit">Ver</button>
     </div>
+    <noscript><button class="btn-sm" type="submit">Aplicar filtros</button></noscript>
 </form>
 
-<div class="tabs rel-abas no-print">
-    <?php foreach ($abas as $chave => $rotulo): ?>
-    <a class="tab <?= $chave === $aba ? 'on' : '' ?>" href="<?= e($link(['aba' => $chave])) ?>"><?= e($rotulo) ?></a>
-    <?php endforeach; ?>
-</div>
+<?= abas_nav(array_map(fn ($chave, $rotulo) => [$chave === 'saude' ? 'Saúde' : $rotulo, $link(['aba' => $chave]), $chave === $aba], array_keys($abas), $abas), 'Seção do relatório', 'no-print') ?>
 
 <?php if ($aba === 'frequencia'): ?>
     <div class="stats">
@@ -130,8 +129,8 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
                 <strong><?= e($o['nome']) ?> · <?= e($rotulo) ?><?= $o['temperatura'] !== null ? ' · ' . e(Ocorrencia::fmtTemperatura($o['temperatura'])) : '' ?></strong>
                 <small><?= e(fmt_data($o['data_hora'])) ?> às <?= e(fmt_hora($o['data_hora'])) ?> · <?= e($o['turma']) ?> · <?= e(primeiro_nome($o['professor'])) ?></small>
                 <small><?= e(mb_strimwidth((string) $o['observacao'], 0, 90, '…')) ?></small>
+                <span class="badges"><span class="badge <?= (int) $o['ciente'] ? 'sage' : 'red' ?>"><?= (int) $o['ciente'] ? 'Ciente' : 'Sem ciente' ?></span></span>
             </span>
-            <span class="badge <?= (int) $o['ciente'] ? 'sage' : 'red' ?>"><?= (int) $o['ciente'] ? 'Ciente' : 'Sem ciente' ?></span>
         </a>
         <?php endforeach; ?>
     </div>
@@ -197,3 +196,4 @@ $nomeTurma = $turma ? ($turmas[$turma] ?? '') : 'Todas as turmas';
     </div>
     <?php endif; ?>
 <?php endif; ?>
+

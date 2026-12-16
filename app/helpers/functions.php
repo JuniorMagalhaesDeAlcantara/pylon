@@ -248,9 +248,38 @@ function pwa_body_attrs(?array $user): string
     $a = ' data-sw="' . e(url('sw.js')) . '"';
     if ($user) {
         $a .= ' data-logado="1"';
-        if (($user['tipo'] ?? '') === 'responsavel' && Push::configurado()) {
-            $a .= ' data-push-url="' . e(url('push/')) . '" data-vapid="' . e(Push::chavePublica()) . '"';
+        if (($user['tipo'] ?? '') === 'responsavel') {
+            // a URL vai sempre (o celular consegue contar no push.log por que não ativou); a chave só se configurado
+            $a .= ' data-push-url="' . e(url('push/')) . '"';
+            if (Push::configurado()) {
+                $a .= ' data-vapid="' . e(Push::chavePublica()) . '"';
+            }
         }
     }
     return $a;
+}
+
+// ---------- Layout mobile: abas que não rolam de lado ----------
+
+/**
+ * Abas de navegação que nunca criam rolagem horizontal.
+ * Até 4 opções: barra segmentada (largura dividida por igual, cabe no celular).
+ * 5 ou mais: abas no computador e um select (combo) no celular.
+ * $itens = [[rótulo, href, ativo(bool)], ...]
+ */
+function abas_nav(array $itens, string $aria, string $classe = ''): string
+{
+    $links = '';
+    $opcoes = '';
+    foreach ($itens as [$rotulo, $href, $on]) {
+        $links .= '<a class="tab' . ($on ? ' on' : '') . '" href="' . e($href) . '"' . ($on ? ' aria-current="page"' : '') . '>' . e($rotulo) . '</a>';
+        $opcoes .= '<option value="' . e($href) . '"' . ($on ? ' selected' : '') . '>' . e($rotulo) . '</option>';
+    }
+    if (count($itens) <= 4) {
+        return '<nav class="segmento ' . e($classe) . '" aria-label="' . e($aria) . '">' . $links . '</nav>';
+    }
+    return '<nav class="abas ' . e($classe) . '" aria-label="' . e($aria) . '">'
+        . '<div class="tabs abas-tabs">' . $links . '</div>'
+        . '<label class="abas-select"><span>' . e($aria) . '</span><select data-nav aria-label="' . e($aria) . '">' . $opcoes . '</select></label>'
+        . '</nav>';
 }

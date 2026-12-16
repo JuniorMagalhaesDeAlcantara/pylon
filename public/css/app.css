@@ -73,7 +73,7 @@ input[type=checkbox]{width:24px;height:24px;min-height:0;accent-color:var(--p);f
 .navitem{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--mut);font:800 11px var(--f);min-height:56px}
 .navitem svg{width:24px;height:24px;padding:4px 16px;box-sizing:content-box;border-radius:16px;transition:background .2s}.navitem.active{color:var(--p2)}.navitem.active svg{background:var(--ps)}
 .nav-badge{position:absolute;top:0;left:calc(50% + 6px);min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--co);color:#fff;font:800 11px/20px var(--f);text-align:center}.nav-badge[hidden]{display:none}
-.auth{background:linear-gradient(180deg,#4A90F5 0,var(--p) 300px,var(--bg) 300px);min-height:100vh;padding:0 0 env(safe-area-inset-bottom)}
+.auth{background:linear-gradient(180deg,#4A90F5 0,var(--p) 300px,var(--bg) 300px);min-height:100vh;min-height:100dvh;padding:0 0 env(safe-area-inset-bottom)}
 .login{max-width:420px;margin:0 auto;padding:max(44px,env(safe-area-inset-top)) 18px 30px}.login-brand{text-align:center;color:#fff;margin-bottom:22px}
 .login-brand svg{filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}.login-brand h1{font-size:38px;margin-top:8px}.login-brand p{margin:4px 0 0;opacity:.95}
 .login .card{padding:22px 20px}.login label:first-of-type{margin-top:0}
@@ -206,4 +206,78 @@ label em{font-style:normal;font-weight:600;color:var(--mut);font-size:12px;margi
 .pwa-txt{flex:1;min-width:0}.pwa-txt strong{display:block;font:800 15px/1.2 var(--fh)}.pwa-txt small{display:block;margin-top:2px;font-weight:700;font-size:12.5px;line-height:1.3}
 .pwa-acoes{display:flex;align-items:center;gap:4px;flex:none}.pwa-acoes .btn-sm{min-height:40px;padding:0 14px}
 .pwa-x{width:36px;height:40px;border:0;background:none;color:var(--sunt);font:700 24px/1 var(--f);cursor:pointer;opacity:.7}
-@media(display-mode:standalone){body{overscroll-behavior-y:none}}
+@media(display-mode:standalone){html{overscroll-behavior-y:none}}
+
+/* ===== Ajustes mobile (layout limpo, sem rolagem lateral) ===== */
+/* Corta o vazamento lateral SEM transformar o body em área de rolagem.
+   (overflow-x:hidden no html+body prende a rolagem vertical no celular e quebra o topo fixo) */
+body{overflow-x:clip}
+@supports not (overflow:clip){.content{overflow-x:hidden}}
+.head>div:first-child{min-width:0;flex:1}
+.title{overflow-wrap:anywhere}
+.head-perfil{align-items:center}.head-perfil .avatar{flex:none}
+.head .btn.inline,.head .btn-sm{flex:none}
+.head-acoes{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.head-acoes .btn-sm{min-height:40px;padding:0 12px;font-size:13px}
+
+/* Lista dentro de card (responsáveis, alunos vinculados) */
+.list-in{margin:0 -16px}.list-in .row{padding:12px 16px}
+.row .grow .badges{margin-top:6px}
+.row>.badges{flex:none;max-width:45%;justify-content:flex-end}
+
+/* Abas: segmentadas (até 4) ou combo no celular (5+) — nunca rolam de lado */
+.segmento{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.segmento .tab{flex:1 1 0;min-width:0;justify-content:center;text-align:center;border:0;background:none;padding:6px 8px;min-height:42px;border-radius:14px;font-size:14px;line-height:1.15;color:var(--mut)}
+.segmento .tab.on{background:var(--p);color:#fff}
+.abas{margin:0 0 14px}.abas .abas-tabs{margin:0;padding:0;flex-wrap:wrap;overflow:visible}
+.abas-select{display:none;margin:0}.abas-select span{display:none}
+.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+
+/* Filtros: quebram em linhas em vez de espremer */
+.filters .line{flex-wrap:wrap}
+.filters .line>select,.filters .line>input{flex:1 1 140px;min-width:0}
+.filters .line>.btn-sm{flex:0 0 auto}
+.filters>input[type=search]{margin-bottom:0}
+.filters.auto .line>[type=submit]{display:none}
+
+/* Relatórios: filtros em combo */
+.rel-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.rel-campos label,.rel-datas label{margin:0;font-size:12px;color:var(--mut)}
+.rel-campos select{margin-top:4px;font-weight:800}
+.rel-datas{margin-top:10px!important;align-items:flex-end}
+.rel-datas label{flex:1 1 130px}
+.rel-filtros noscript .btn-sm{margin-top:10px;width:100%}
+
+@media(max-width:560px){
+  .content{padding:14px 14px}
+  .title{font-size:24px}
+  .head-perfil .avatar.lg{width:56px;height:56px;font-size:20px}
+  .abas-tabs{display:none!important}
+  .abas-select{display:block}
+  .abas-select select{font-weight:800;border-color:var(--p);background:var(--ps);color:var(--p2)}
+  .segmento .tab{font-size:13px;padding:6px 4px}
+  .filters{padding:10px}
+  .filters .line>select,.filters .line>input{flex:1 1 calc(50% - 4px)}
+  .filters .line>.btn-sm{flex:1 1 100%}
+  .filters .line:has(>:nth-child(2):last-child)>.btn-sm{flex:0 0 auto}
+  .filters .line:has(>:nth-child(2):last-child)>select,
+  .filters .line:has(>:nth-child(2):last-child)>input{flex:1 1 0}
+  .rel-datas .btn-sm{flex:1 1 100%!important}
+  .stats{gap:8px}
+  .stat{padding:12px 6px;border-radius:16px}
+  .stat .num{font-size:28px}
+  .stat .lbl{font-size:11px;line-height:1.2}
+  .row{padding:12px 14px;gap:10px}
+  .row>.badges{max-width:38%}
+  .row>.badge{flex:none}
+  .section-h{margin:18px 2px 8px}
+  .mv{flex-wrap:wrap;row-gap:2px}.mv>span{min-width:0}
+  .hub-actions{grid-template-columns:1fr}
+  .vinc-papel{flex-wrap:wrap}.vinc-papel select{flex:1 1 100%}.vinc-papel .btn-sm{flex:1 1 100%}
+  .acoes .btn-sm{padding:0 10px}
+}
+
+/* Diagnóstico do push */
+.diag-ico{flex:none;width:28px;font-size:20px;text-align:center}
+.diag-erro strong{color:var(--cot)}.diag-row small{overflow-wrap:anywhere}
+.diag-log{margin:0;max-height:360px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:600 12px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}

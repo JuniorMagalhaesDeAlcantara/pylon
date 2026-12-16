@@ -26,6 +26,9 @@ class Push
 
     private static bool $agendado = false;
 
+    /** Problemas do último envio (o botão "Enviar um teste" e o diagnóstico mostram isso). @var string[] */
+    public static array $erros = [];
+
     // ------------------------------------------------------------ configuração
 
     public static function configurado(): bool
@@ -42,13 +45,38 @@ class Push
     /** Gera um par de chaves. @return array{public: string, private: string} em base64url */
     public static function gerarChaves(): array
     {
-        $k = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
-        if ($k === false) {
-            throw new RuntimeException('openssl não conseguiu gerar a chave: ' . openssl_error_string());
-        }
-        $d = openssl_pkey_get_details($k)['ec'];
+        $d = openssl_pkey_get_details(self::novaChaveEc())['ec'];
         $pub = "\x04" . str_pad($d['x'], 32, "\0", STR_PAD_LEFT) . str_pad($d['y'], 32, "\0", STR_PAD_LEFT);
         return ['public' => self::b64u($pub), 'private' => self::b64u(str_pad($d['d'], 32, "\0", STR_PAD_LEFT))];
+    }
+
+    /**
+     * Nova chave EC P-256. No Windows (XAMPP/WAMP) o openssl_pkey_new() costuma falhar por não achar o
+     * openssl.cnf; nesse caso tenta de novo apontando o arquivo (OPENSSL_CONF no .env ou caminhos comuns).
+     */
+    public static function novaChaveEc(): OpenSSLAsymmetricKey
+    {
+        $opts = ['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC];
+        $k = @openssl_pkey_new($opts);
+        if ($k !== false) {
+            return $k;
+        }
+        $candidatos = array_filter([
+            env('OPENSSL_CONF'), getenv('OPENSSL_CONF') ?: null,
+            'C:/xampp/apache/conf/openssl.cnf', 'C:/xampp/php/extras/openssl/openssl.cnf',
+            'C:/wamp64/bin/apache/apache2.4.54.2/conf/openssl.cnf',
+            dirname(PHP_BINARY) . '/extras/ssl/openssl.cnf', dirname(PHP_BINARY) . '/extras/openssl/openssl.cnf',
+        ]);
+        foreach ($candidatos as $cnf) {
+            if (is_file((string) $cnf) && ($k = @openssl_pkey_new($opts + ['config' => $cnf])) !== false) {
+                return $k;
+            }
+        }
+        $erros = '';
+        while ($m = openssl_error_string()) {
+            $erros .= ' ' . $m;
+        }
+        throw new RuntimeException('openssl não conseguiu gerar chave EC (no Windows, defina OPENSSL_CONF no .env com o caminho do openssl.cnf).' . $erros);
     }
 
     // ------------------------------------------------------------ inscrições
@@ -58,6 +86,7 @@ class Push
         // Só endereços https de serviço de push; chaves no tamanho certo (65 e 16 bytes).
         if (!preg_match('#^https://[^\s]{10,480}$#', $endpoint)
             || strlen(self::b64uDecode($p256dh)) !== 65 || strlen(self::b64uDecode($auth)) !== 16) {
+            self::log("inscrição recusada (usuário $usuarioId): endpoint ou chaves inválidos");
             return false;
         }
         Database::pdo()->prepare(
@@ -67,6 +96,7 @@ class Push
                                      user_agent = VALUES(user_agent), falhas = 0'
         )->execute([$usuarioId, $endpoint, hash('sha256', $endpoint), $p256dh, $auth,
                     $userAgent !== null ? mb_substr($userAgent, 0, 255) : null, date('Y-m-d H:i:s')]);
+        self::log("aparelho inscrito: usuário $usuarioId via " . parse_url($endpoint, PHP_URL_HOST) . ' · ' . self::aparelho($userAgent));
         return true;
     }
 
@@ -164,7 +194,9 @@ class Push
                 $envios[] = ['sub' => $s, 'payload' => $payload];
             }
         }
-        return self::enviarLote($envios);
+        $ok = self::enviarLote($envios);
+        self::log(count($meus) . ' notificação(ões) → ' . count($envios) . " envio(s), $ok aceito(s)");
+        return $ok;
     }
 
     /** Aviso de teste para os aparelhos do próprio usuário. @return int aparelhos que aceitaram */
@@ -182,7 +214,31 @@ class Push
                 'url' => url('notificacoes'), 'tag' => 'pylon-teste',
             ]];
         }
-        return self::enviarLote($envios);
+        $ok = self::enviarLote($envios);
+        self::log("teste para usuário $usuarioId: " . count($envios) . " aparelho(s), $ok aceito(s)");
+        return $ok;
+    }
+
+    /** "Android · Chrome", "iPhone · Safari"... só para o log ficar legível. */
+    public static function aparelho(?string $ua): string
+    {
+        $ua = (string) $ua;
+        $so = match (true) {
+            str_contains($ua, 'iPhone') || str_contains($ua, 'iPad') => 'iPhone',
+            str_contains($ua, 'Android') => 'Android',
+            str_contains($ua, 'Windows') => 'Windows',
+            str_contains($ua, 'Mac OS') => 'Mac',
+            default => 'outro',
+        };
+        $nav = match (true) {
+            str_contains($ua, 'SamsungBrowser') => 'Samsung Internet',
+            str_contains($ua, 'Edg/') => 'Edge',
+            str_contains($ua, 'Firefox') || str_contains($ua, 'FxiOS') => 'Firefox',
+            str_contains($ua, 'CriOS') || str_contains($ua, 'Chrome') => 'Chrome',
+            str_contains($ua, 'Safari') => 'Safari',
+            default => 'navegador',
+        };
+        return "$so · $nav";
     }
 
     /**
@@ -191,7 +247,12 @@ class Push
      */
     private static function enviarLote(array $envios): int
     {
-        if (!$envios || !function_exists('curl_multi_init')) {
+        self::$erros = [];
+        if (!$envios) {
+            return 0;
+        }
+        if (!function_exists('curl_multi_init')) {
+            self::erro('extensão curl do PHP desligada (ative extension=curl no php.ini)');
             return 0;
         }
         $pdo = Database::pdo();
@@ -213,6 +274,7 @@ class Push
                         CURLOPT_RETURNTRANSFER => true,
                         CURLOPT_CONNECTTIMEOUT => 5,
                         CURLOPT_TIMEOUT        => 10,
+                        CURLOPT_SSL_VERIFYPEER => true,
                         CURLOPT_HTTPHEADER     => [
                             'Authorization: vapid t=' . $jwts[$audiencia] . ', k=' . self::chavePublica(),
                             'Content-Encoding: aes128gcm',
@@ -222,10 +284,14 @@ class Push
                             'Urgency: normal',
                         ],
                     ]);
+                    $ca = (string) env('PUSH_CA_BUNDLE', '');   // XAMPP no Windows vem sem lista de certificados
+                    if ($ca !== '' && is_file($ca)) {
+                        curl_setopt($ch, CURLOPT_CAINFO, $ca);
+                    }
                     curl_multi_add_handle($mh, $ch);
                     $handles[$i] = $ch;
                 } catch (Throwable $ex) {
-                    self::log('preparar envio: ' . $ex->getMessage());
+                    self::erro('preparar envio: ' . $ex->getMessage());
                 }
             }
             do {
@@ -234,6 +300,10 @@ class Push
                     curl_multi_select($mh, 1.0);
                 }
             } while ($ativo && $status === CURLM_OK);
+            $resultado = [];   // erro de rede de cada envio (no modo multi, curl_error() vem vazio)
+            while ($info = curl_multi_info_read($mh)) {
+                $resultado[spl_object_id($info['handle'])] = (int) $info['result'];
+            }
 
             foreach ($handles as $i => $ch) {
                 $http = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
@@ -246,9 +316,19 @@ class Push
                     // aparelho desinstalou o app / revogou a permissão: a inscrição não existe mais
                     $pdo->prepare('DELETE FROM push_inscricoes WHERE id = ?')->execute([$id]);
                 } else {
-                    self::log("HTTP $http em " . parse_url($lote[$i]['sub']['endpoint'], PHP_URL_HOST) . ' ' . substr((string) curl_multi_getcontent($ch), 0, 120));
-                    $pdo->prepare('UPDATE push_inscricoes SET falhas = falhas + 1 WHERE id = ?')->execute([$id]);
-                    $pdo->prepare('DELETE FROM push_inscricoes WHERE id = ? AND falhas >= ' . self::MAX_FALHAS)->execute([$id]);
+                    $host = parse_url($lote[$i]['sub']['endpoint'], PHP_URL_HOST);
+                    if ($http === 0) {
+                        $cod = $resultado[spl_object_id($ch)] ?? 0;
+                        $err = $cod ? curl_strerror($cod) : (curl_error($ch) ?: 'sem resposta');
+                        $dica = stripos($err, 'certificate') !== false || stripos($err, 'SSL') !== false
+                            ? ' (o PHP não confia nos certificados: aponte PUSH_CA_BUNDLE no .env para um cacert.pem)' : '';
+                        self::erro("sem conexão com $host: $err$dica");
+                    } else {
+                        self::erro("HTTP $http em $host " . substr((string) curl_multi_getcontent($ch), 0, 160));
+                        // só conta falha do aparelho quando o serviço respondeu (problema de rede é do servidor)
+                        $pdo->prepare('UPDATE push_inscricoes SET falhas = falhas + 1 WHERE id = ?')->execute([$id]);
+                        $pdo->prepare('DELETE FROM push_inscricoes WHERE id = ? AND falhas >= ' . self::MAX_FALHAS)->execute([$id]);
+                    }
                 }
                 curl_multi_remove_handle($mh, $ch);
                 curl_close($ch);
@@ -280,7 +360,7 @@ class Push
         }
 
         // chave efêmera do servidor + segredo compartilhado (ECDH P-256)
-        $eph = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+        $eph = self::novaChaveEc();
         $d = openssl_pkey_get_details($eph)['ec'];
         $asPublic = "\x04" . str_pad($d['x'], 32, "\0", STR_PAD_LEFT) . str_pad($d['y'], 32, "\0", STR_PAD_LEFT);
         $spki = hex2bin('3059301306072a8648ce3d020106082a8648ce3d030107034200') . $uaPublic;
@@ -367,9 +447,18 @@ class Push
         return (string) base64_decode(strtr($s, '-_', '+/'), false);
     }
 
-    private static function log(string $msg): void
+    private static function erro(string $msg): void
+    {
+        self::$erros[] = $msg;
+        self::log($msg);
+    }
+
+    public static function log(string $msg): void
     {
         $dir = BASE_PATH . '/storage/logs';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
         if (is_dir($dir)) {
             @file_put_contents($dir . '/push.log', '[' . date('Y-m-d H:i:s') . '] ' . $msg . "\n", FILE_APPEND);
         }

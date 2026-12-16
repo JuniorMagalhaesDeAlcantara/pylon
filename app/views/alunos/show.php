@@ -1,5 +1,5 @@
 <a class="back" href="<?= url('alunos') ?>">‹ Voltar</a>
-<div class="head" style="align-items:center">
+<div class="head head-perfil">
     <div>
         <h2 class="title"><?= e($aluno['nome']) ?></h2>
         <p class="sub"><?= e($aluno['turma']) ?> · nasc. <?= e(fmt_data($aluno['data_nascimento'])) ?></p>
@@ -22,19 +22,20 @@
     <?php if (!$vinculos): ?>
         <p class="hint">Ninguém vinculado ainda.</p>
     <?php else: ?>
-    <div class="list" style="padding:0;box-shadow:none">
+    <div class="list-in">
         <?php foreach ($vinculos as $v): ?>
         <a class="row" href="<?= url('pessoas/' . (int) $v['pessoa_id']) ?>">
             <?= avatar($v['nome'], null, 'pessoas') ?>
             <span class="grow">
                 <strong><?= e($v['nome']) ?></strong>
                 <small><?= e($v['parentesco'] ?: '—') ?></small>
+                <span class="badges">
+                    <?php if ($v['is_responsavel']): ?><span class="badge">Responsável</span><?php endif; ?>
+                    <?php if ($v['pode_buscar']): ?><span class="badge sage">Pode buscar</span><?php endif; ?>
+                    <?php if (!$v['ativo']): ?><span class="badge off">Inativa</span><?php endif; ?>
+                </span>
             </span>
-            <span class="badges">
-                <?php if ($v['is_responsavel']): ?><span class="badge">Responsável</span><?php endif; ?>
-                <?php if ($v['pode_buscar']): ?><span class="badge sage">Pode buscar</span><?php endif; ?>
-                <?php if (!$v['ativo']): ?><span class="badge off">Inativa</span><?php endif; ?>
-            </span>
+            <span class="chev">›</span>
         </a>
         <?php endforeach; ?>
     </div>

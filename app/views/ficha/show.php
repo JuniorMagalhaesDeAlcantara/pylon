@@ -5,7 +5,7 @@ $resp = $user['tipo'] === 'responsavel';
 $nada = !$f['alergias'] && !$f['restricoes'] && !$f['cuidados'];
 ?>
 <a class="back no-print" href="<?= url("alunos/$id") ?>">‹ <?= e(primeiro_nome($aluno['nome'])) ?></a>
-<div class="head" style="align-items:center">
+<div class="head head-perfil">
     <div>
         <h2 class="title">Ficha de saúde</h2>
         <p class="sub"><?= e($aluno['nome']) ?> · <?= e($aluno['turma']) ?> · nasc. <?= e(fmt_data($aluno['data_nascimento'])) ?></p>

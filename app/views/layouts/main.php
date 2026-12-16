@@ -91,6 +91,7 @@ $flash = flash_pull();
 <?php if ($tipo === 'responsavel'): ?><script src="<?= url('js/avisos.js') ?>"></script><?php endif; ?>
 <script src="<?= url('js/mural.js') ?>" defer></script>
 <?php endif; ?>
-<script src="<?= url('js/pwa.js') ?>" defer></script>
+<script src="<?= url('js/ui.js') ?>" defer></script>
+<script src="<?= url('js/pwa.js') ?>?v=<?= (int) @filemtime(BASE_PATH . '/public/js/pwa.js') ?>" defer></script>
 </body>
 </html>

@@ -26,10 +26,10 @@ $icones = [
     <a class="btn-sm secondary" style="width:auto" href="<?= url('notificacoes/preferencias') ?>">⚙ Preferências</a>
 </div>
 
-<div class="tabs">
-    <a class="tab <?= $filtros['ver'] === '' ? 'on' : '' ?>" href="<?= e($link(['ver' => '', 'p' => 1])) ?>">Todas</a>
-    <a class="tab <?= $filtros['ver'] === 'novas' ? 'on' : '' ?>" href="<?= e($link(['ver' => 'novas', 'p' => 1])) ?>">Não lidas<?= $naoLidas ? ' (' . (int) $naoLidas . ')' : '' ?></a>
-</div>
+<?= abas_nav([
+    ['Todas', $link(['ver' => '', 'p' => 1]), $filtros['ver'] === ''],
+    ['Não lidas' . ($naoLidas ? ' (' . (int) $naoLidas . ')' : ''), $link(['ver' => 'novas', 'p' => 1]), $filtros['ver'] === 'novas'],
+], 'Quais avisos') ?>
 
 <form class="filters" method="get" action="<?= url('notificacoes') ?>">
     <?php if ($filtros['ver'] === 'novas'): ?><input type="hidden" name="ver" value="novas"><?php endif; ?>
@@ -44,7 +44,7 @@ $icones = [
             <option value="">Todos os tipos</option>
             <?php foreach ($tipos as $k => $rotulo): ?><option value="<?= e($k) ?>" <?= selected($filtros['tipo'] === $k) ?>><?= e($rotulo) ?></option><?php endforeach; ?>
         </select>
-        <button class="btn-sm" style="width:auto" type="submit">Filtrar</button>
+        <button class="btn-sm" type="submit">Filtrar</button>
     </div>
 </form>
 

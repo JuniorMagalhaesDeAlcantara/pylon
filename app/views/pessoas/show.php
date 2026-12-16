@@ -3,7 +3,7 @@ $id = (int) $pessoa['id'];
 $conteudoQr = Pessoa::QR_PREFIXO . $pessoa['qr_code_hash'];
 ?>
 <a class="back" href="<?= url('pessoas') ?>">‹ Famílias</a>
-<div class="head" style="align-items:center">
+<div class="head head-perfil">
     <div>
         <h2 class="title"><?= e($pessoa['nome']) ?></h2>
         <p class="sub"><?= e($pessoa['parentesco'] ?: 'Sem parentesco') ?> · <?= $pessoa['ativo'] ? 'ativa' : 'inativa' ?></p>
@@ -44,15 +44,19 @@ $conteudoQr = Pessoa::QR_PREFIXO . $pessoa['qr_code_hash'];
     <?php if (!$alunos): ?>
         <p class="hint">Nenhuma criança ligada. Abra o aluno e use “Quem cuida e quem busca”.</p>
     <?php else: ?>
-    <div class="list" style="padding:0;box-shadow:none">
+    <div class="list-in">
         <?php foreach ($alunos as $a): ?>
         <a class="row <?= $a['ativo'] ? '' : 'off' ?>" href="<?= url('alunos/' . (int) $a['id'] . '/editar') ?>">
             <?= avatar($a['nome']) ?>
-            <span class="grow"><strong><?= e($a['nome']) ?></strong><small><?= e($a['turma']) ?><?= $a['ativo'] ? '' : ' · inativo' ?></small></span>
-            <span class="badges">
-                <?php if ($a['is_responsavel']): ?><span class="badge">Responsável</span><?php endif; ?>
-                <?php if ($a['pode_buscar']): ?><span class="badge sage">Busca</span><?php endif; ?>
+            <span class="grow">
+                <strong><?= e($a['nome']) ?></strong>
+                <small><?= e($a['turma']) ?><?= $a['ativo'] ? '' : ' · inativo' ?></small>
+                <span class="badges">
+                    <?php if ($a['is_responsavel']): ?><span class="badge">Responsável</span><?php endif; ?>
+                    <?php if ($a['pode_buscar']): ?><span class="badge sage">Pode buscar</span><?php endif; ?>
+                </span>
             </span>
+            <span class="chev">›</span>
         </a>
         <?php endforeach; ?>
     </div>

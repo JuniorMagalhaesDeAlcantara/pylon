@@ -3,7 +3,7 @@ $id = (int) $aluno['id'];
 $editavel = $estado['estado'] !== 'ausente';
 ?>
 <a class="back" href="<?= url('rotina') ?>">‹ Rotina</a>
-<div class="head" style="align-items:center">
+<div class="head head-perfil">
     <div>
         <h2 class="title"><?= e($aluno['nome']) ?></h2>
         <p class="sub"><?= e($aluno['turma']) ?> · hoje, <?= e(fmt_data(date('Y-m-d'))) ?> · <?= e(estado_texto($estado)) ?></p>

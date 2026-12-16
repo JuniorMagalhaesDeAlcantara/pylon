@@ -32,3 +32,6 @@ $passos = [
 <a class="tip warn" href="<?= url('turmas/' . (int) $t['id'] . '/editar') ?>"><span>⚠️</span><span class="grow"><strong><?= e($t['nome']) ?></strong><small>Turma sem professor</small></span><span class="chev">›</span></a>
 <?php endforeach; ?>
 <?php endif; ?>
+
+<div class="section-h"><span>Sistema</span></div>
+<a class="tip" href="<?= url('push/diagnostico') ?>"><span>🔔</span><span class="grow"><strong>Avisos no celular</strong><small>Ver se o push está funcionando e mandar um teste</small></span><span class="chev">›</span></a>

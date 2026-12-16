@@ -140,3 +140,26 @@ Depois de gerar, publique `https://SEU-DOMINIO/.well-known/assetlinks.json` (o P
 | Teste "não saiu" | Veja `storage/logs/push.log`; confira se o servidor consegue acessar `https://fcm.googleapis.com` (curl habilitado) |
 | Chegou o aviso na tela mas sem som | Som e prioridade são do celular (canal de notificação do app) |
 | Depois do deploy o app mostra versão velha | Suba o número `VERSAO` em `public/sw.js`; css/js já pegam a versão nova pela rede |
+
+## 8. Push não chega? (diagnóstico)
+
+Rode no terminal, na pasta do projeto:
+
+```
+php database/diagnostico_push.php              # confere chaves, openssl, curl, certificados e banco
+php database/diagnostico_push.php --enviar=12  # e manda um teste para os aparelhos do usuário 12
+```
+
+Causas mais comuns, em ordem:
+
+| Sintoma | Causa | Correção |
+|---|---|---|
+| Nem aparece "Ativar avisos" | `.env` sem `VAPID_PUBLIC`/`VAPID_PRIVATE` | `php database/gerar_vapid.php --gravar` |
+| Celular diz que precisa de https | Acesso por `http://192.168…` (IP da rede) | Push só funciona em **https** ou `localhost`. Teste no servidor com SSL, ou use um túnel https (ngrok, Cloudflare Tunnel) |
+| Só testei logado como admin/professor | Push é só para **responsável** | Entre com um login de responsável |
+| iPhone não oferece | App não instalado na Tela de Início, ou iOS < 16.4 | Instale pelo Safari e abra pelo ícone |
+| "Enviar um teste" mostra erro de SSL/certificado | XAMPP sem lista de certificados | `PUSH_CA_BUNDLE` no `.env` apontando para um `cacert.pem` |
+| Erro de chave EC / openssl | Windows sem `openssl.cnf` | `OPENSSL_CONF` no `.env` |
+| iPhone: HTTP 403 BadJwtToken | `VAPID_SUBJECT` com e-mail de exemplo | Use um e-mail real |
+
+O botão **Enviar um teste** (Avisos → Preferências) agora mostra o motivo exato quando falha, e tudo vai para `storage/logs/push.log`.

@@ -1,0 +1,2 @@
+Extraia na RAIZ do projeto no servidor (a pasta que tem app/, config/ e public/), sobrescrevendo.
+NAO inclui o .env.

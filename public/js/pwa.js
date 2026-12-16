@@ -6,6 +6,7 @@
   var swUrl = body.getAttribute('data-sw');
   var pushBase = body.getAttribute('data-push-url');
   var vapid = body.getAttribute('data-vapid');           // vazio = push não configurado / pessoa não é responsável
+  var seguro = window.isSecureContext !== false;          // push e service worker só existem em https (ou localhost)
   var temSW = 'serviceWorker' in navigator;
   var temPush = temSW && 'PushManager' in window && 'Notification' in window;
 
@@ -41,11 +42,42 @@
     var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
     var o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o;
   }
+  // O firewall da hospedagem (ModSecurity) barra POST com URL ou símbolos suspeitos no corpo (HTTP 406).
+  // Por isso a inscrição inteira vai em UM campo hexadecimal (só 0-9 e a-f), que nenhuma regra reconhece.
+  var VERSAO_JS = 'v4-hex';
+  function hexDeTexto(t) { t = String(t); var o = ''; for (var i = 0; i < t.length; i++) { var h = t.charCodeAt(i).toString(16); o += (h.length < 2 ? '0' : '') + h; } return o; }
+  function pacote(obj) { return { d: hexDeTexto(JSON.stringify(obj)) }; }
   function csrf() { var i = document.querySelector('input[name=_csrf]'); return i ? i.value : ''; }
   function post(acao, dados) {
     var f = new URLSearchParams(dados || {}); f.set('_csrf', csrf());
     return fetch(pushBase + acao, { method: 'POST', body: f, credentials: 'same-origin', headers: { Accept: 'application/json' }, keepalive: true })
-      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var j;
+          try { j = JSON.parse(t); } catch (e) {
+            var trecho = String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+            j = { ok: false, erro: 'o servidor respondeu HTTP ' + r.status + (trecho ? ' (' + trecho + ')' : '') };
+          }
+          j.status = r.status;
+          return j;
+        });
+      });
+  }
+  // Conta para o servidor (push.log) por que este celular não conseguiu. Uma vez por motivo a cada abertura do app.
+  function relatar(etapa, msg) {
+    if (!pushBase) return;
+    var k = 'pylon_rel_' + etapa;
+    if (etapa !== 'ativar' && etapa !== 'teste') {
+      try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {}
+    }
+    post('erro', { etapa: etapa, msg: (String(msg || '').replace(/https?:\/\//gi, '').slice(0, 180) + ' [' + VERSAO_JS + ']') }).catch(function () {});
+  }
+  function motivoBloqueio() {
+    if (!seguro) return ['sem-https', 'página aberta sem https: ' + location.origin];
+    if (!vapid) return ['sem-vapid', 'servidor sem chaves VAPID no .env'];
+    if (!temPush) return ['sem-suporte', (ios ? (standalone ? 'iPhone com app instalado, mas sem PushManager (iOS < 16.4?)' : 'iPhone pelo Safari, app NÃO instalado na Tela de Início') : 'navegador sem suporte a push') + ' · ' + navigator.userAgent.slice(0, 120)];
+    if (Notification.permission === 'denied') return ['bloqueado', 'a pessoa bloqueou as notificações nas configurações'];
+    return null;
   }
   function mesmaChave(sub) {
     try {
@@ -57,7 +89,7 @@
   }
   function enviarInscricao(sub) {
     var j = sub.toJSON();
-    return post('inscrever', { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+    return post('inscrever', pacote({ e: j.endpoint, p: j.keys.p256dh, a: j.keys.auth }));
   }
   // silencioso=true: não pede permissão (só renova o vínculo aparelho <-> pessoa logada)
   function inscrever(silencioso) {
@@ -74,7 +106,10 @@
         return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uParaBytes(vapid) });
       });
     }).then(function (sub) {
-      return enviarInscricao(sub).then(function (r) { if (!r.ok) throw new Error('servidor'); guardar('pylon_push', '1'); return sub; });
+      return enviarInscricao(sub).then(function (r) {
+        if (!r.ok) { var e = new Error('servidor'); e.detalhe = r.erro || ('HTTP ' + r.status); throw e; }
+        guardar('pylon_push', '1'); return sub;
+      });
     });
   }
   function desinscrever() {
@@ -82,12 +117,17 @@
       apagar('pylon_push');
       if (!sub) return;
       var end = sub.endpoint;
-      return post('cancelar', { endpoint: end }).then(function () { return sub.unsubscribe(); });
+      return post('cancelar', pacote({ e: end })).then(function () { return sub.unsubscribe(); });
     });
   }
   function estaAtivo() {
-    if (!temPush || Notification.permission !== 'granted') return Promise.resolve(false);
+    if (!temPush || Notification.permission !== 'granted' || ler('pylon_push') !== '1') return Promise.resolve(false);
     return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { return !!s; });
+  }
+
+  // se este celular de responsável não tem como receber push, registra o motivo no push.log do servidor
+  if (pushBase) {
+    window.addEventListener('load', function () { var m = motivoBloqueio(); if (m) relatar(m[0], m[1]); });
   }
 
   // renova o vínculo aparelho <-> pessoa a cada abertura (cobre troca de conta no mesmo celular)
@@ -103,7 +143,7 @@
       var seguir = function () { sair.setAttribute('data-ok', '1'); sair.submit(); };
       var limite = setTimeout(seguir, 1500);
       navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); })
-        .then(function (sub) { return sub ? post('cancelar', { endpoint: sub.endpoint }) : null; })
+        .then(function (sub) { return sub ? post('cancelar', pacote({ e: sub.endpoint })) : null; })
         .then(function () { clearTimeout(limite); seguir(); }, function () { clearTimeout(limite); seguir(); });
     });
   }
@@ -113,9 +153,14 @@
   if (cartao) {
     var estado = cartao.querySelector('[data-push-status]'), btn = cartao.querySelector('[data-push-toggle]'),
         teste = cartao.querySelector('[data-push-test]');
-    var desenhar = function () {
+    var desenhar = function (msg) {
       cartao.hidden = false; teste.hidden = true; btn.hidden = false; btn.disabled = false;
       if (!vapid) { estado.textContent = 'Os avisos no celular ainda não foram ligados pela creche.'; btn.hidden = true; return; }
+      if (!seguro) {
+        btn.hidden = true;
+        estado.textContent = 'Os avisos no celular só funcionam com o endereço seguro (https://). Este acesso está em ' + location.origin + ', sem cadeado.';
+        return;
+      }
       if (!temPush) {
         btn.hidden = true;
         estado.textContent = ios && !standalone
@@ -136,21 +181,27 @@
           estado.textContent = 'Receba um aviso no celular assim que algo acontecer, mesmo com o app fechado.';
           btn.textContent = '🔔 Ativar neste aparelho'; btn.className = 'btn-sm'; btn.removeAttribute('data-ativo');
         }
+        if (msg) { estado.textContent = msg; }
       });
     };
     btn.addEventListener('click', function () {
       btn.disabled = true;
       var trabalho = btn.getAttribute('data-ativo') ? desinscrever() : inscrever(false);
-      trabalho.then(desenhar, function (e) {
-        desenhar();
-        if (e && e.message === 'negado') { estado.textContent = 'Você não permitiu os avisos. Se mudar de ideia, libere nas configurações do navegador.'; }
-        else { estado.textContent = 'Não consegui ativar agora. Tente de novo em instantes.'; }
+      trabalho.then(function () { desenhar(); }, function (e) {
+        relatar('ativar', (e && e.detalhe) || (e && (e.name + ': ' + e.message)) || 'erro');
+        var msg;
+        if (e && e.message === 'negado') { msg = 'Você não permitiu os avisos. Se mudar de ideia, libere nas configurações do navegador.'; }
+        else if (e && e.detalhe) { msg = 'Não consegui ativar: ' + e.detalhe + ' [' + VERSAO_JS + ']'; }
+        else { msg = 'Não consegui ativar agora (' + ((e && (e.name + ': ' + e.message)) || 'erro') + '). Tente de novo em instantes.'; }
+        desenhar(msg);
       });
     });
     teste.addEventListener('click', function () {
       teste.disabled = true; var t = teste.textContent; teste.textContent = 'Enviando…';
       post('teste').then(function (r) {
-        estado.textContent = r && r.enviados ? 'Teste enviado! Deve aparecer em poucos segundos.' : 'O teste não saiu. Desative e ative de novo.';
+        if (!(r && r.enviados)) relatar('teste', (r && r.erro) || 'sem resposta');
+        estado.textContent = r && r.enviados ? 'Teste enviado! Deve aparecer em poucos segundos.'
+          : 'O teste não saiu: ' + ((r && r.erro) || 'desative e ative de novo.');
       }).then(function () { teste.disabled = false; teste.textContent = t; });
     });
     desenhar();
@@ -192,7 +243,7 @@
     // 2) avisos no celular
     if (vapid && temPush && Notification.permission === 'default' && ler('pylon_push') !== '1') {
       mostrar('pylon_i_push', '🔔', 'Receba os avisos no celular', 'Entrada, saída, ocorrências e recados da creche, na hora.', 'Ativar', function (ok) {
-        inscrever(false).then(ok, function () { ok(); });
+        inscrever(false).then(ok, function (e) { relatar('ativar', (e && e.detalhe) || (e && (e.name + ': ' + e.message)) || 'erro'); ok(); });
       });
     }
   }

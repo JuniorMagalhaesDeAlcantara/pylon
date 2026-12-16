@@ -1,5 +1,5 @@
 <?php
-$abas = ['tudo' => 'Tudo', 'aviso' => '📢 Avisos', 'foto' => '📷 Fotos', 'evento' => '📅 Eventos'];
+$abas = ['tudo' => 'Tudo', 'aviso' => 'Avisos', 'foto' => 'Fotos', 'evento' => 'Eventos'];
 $podePublicar = Feed::podePublicar($user);
 ?>
 <div class="head">
@@ -18,11 +18,7 @@ $podePublicar = Feed::podePublicar($user);
 </a>
 <?php endif; ?>
 
-<nav class="tabs">
-    <?php foreach ($abas as $k => $rot): ?>
-    <a class="tab <?= $filtro === $k ? 'on' : '' ?>" href="<?= e(url('mural') . ($k === 'tudo' ? '' : '?filtro=' . $k)) ?>"><?= $rot ?></a>
-    <?php endforeach; ?>
-</nav>
+<?= abas_nav(array_map(fn ($k, $rot) => [$rot, url('mural') . ($k === 'tudo' ? '' : '?filtro=' . $k), $filtro === $k], array_keys($abas), $abas), 'Filtrar mural') ?>
 
 <button type="button" class="pill-novas" id="pill-novas" hidden></button>
 

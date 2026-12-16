@@ -11,7 +11,7 @@
  *
  * Mudou algo neste arquivo? Suba o número da VERSAO: o navegador troca o SW e limpa o cache velho.
  */
-var VERSAO = 'pylon-v1';
+var VERSAO = 'pylon-v3';
 var ESCOPO = self.registration.scope;            // ex.: https://dominio/  (sempre termina em /)
 var OFFLINE = ESCOPO + 'offline.html';
 var PRECACHE = [
@@ -20,7 +20,8 @@ var PRECACHE = [
   ESCOPO + 'img/icons/icon-192.png',
   ESCOPO + 'img/icons/badge-96.png',
   ESCOPO + 'css/app.css',
-  ESCOPO + 'css/mural.css'
+  ESCOPO + 'css/mural.css',
+  ESCOPO + 'js/ui.js'
 ];
 var CACHE_ESTATICO = VERSAO + '-estatico';
 var CACHE_FONTES = VERSAO + '-fontes';

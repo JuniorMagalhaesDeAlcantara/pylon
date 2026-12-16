@@ -1,0 +1,8 @@
+[09-Dec-2026 21:01:55 America/Fortaleza] PHP Fatal error:  strict_types declaration must be the very first statement in the script in /home2/juni1512/pylon.jmadev.com.br/public/criar-admin.php on line 3
+[09-Dec-2026 21:02:05 America/Fortaleza] PHP Fatal error:  strict_types declaration must be the very first statement in the script in /home2/juni1512/pylon.jmadev.com.br/public/criar-admin.php on line 3
+[09-Dec-2026 21:02:29 America/Fortaleza] PHP Fatal error:  strict_types declaration must be the very first statement in the script in /home2/juni1512/pylon.jmadev.com.br/public/criar-admin.php on line 3
+[11-Dec-2026 20:11:31 America/Sao_Paulo] PHP Fatal error:  Uncaught Error: Call to undefined method PushController::diagnostico() in /home2/juni1512/pylon.jmadev.com.br/app/core/Router.php:25
+Stack trace:
+#0 /home2/juni1512/pylon.jmadev.com.br/public/index.php(34): Router->dispatch('GET', '/push/diagnosti...')
+#1 {main}
+  thrown in /home2/juni1512/pylon.jmadev.com.br/app/core/Router.php on line 25

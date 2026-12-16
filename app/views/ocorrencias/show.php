@@ -1,6 +1,6 @@
 <?php [$rotulo, $icone] = Ocorrencia::TIPOS[$oc['tipo']]; ?>
 <a class="back" href="<?= url('ocorrencias?aluno=' . (int) $oc['aluno_id']) ?>">‹ Ocorrências de <?= e(primeiro_nome($oc['aluno'])) ?></a>
-<div class="head" style="align-items:center">
+<div class="head head-perfil">
     <div>
         <h2 class="title"><?= $icone ?> <?= e($rotulo) ?></h2>
         <p class="sub"><?= e($oc['aluno']) ?> · <?= e($oc['turma']) ?></p>

@@ -7,13 +7,13 @@
     <a class="btn inline" href="<?= url('usuarios/novo') ?>">+ Equipe</a>
 </div>
 
-<div class="tabs">
-    <a class="tab <?= !$inativos && $tipo === '' ? 'on' : '' ?>" href="<?= url('usuarios') ?>">Todos</a>
-    <a class="tab <?= $tipo === 'admin' ? 'on' : '' ?>" href="<?= url('usuarios?tipo=admin') ?>">Admins</a>
-    <a class="tab <?= $tipo === 'professor' ? 'on' : '' ?>" href="<?= url('usuarios?tipo=professor') ?>">Professores</a>
-    <a class="tab <?= $tipo === 'responsavel' ? 'on' : '' ?>" href="<?= url('usuarios?tipo=responsavel') ?>">Responsáveis</a>
-    <a class="tab <?= $inativos ? 'on' : '' ?>" href="<?= url('usuarios?status=inativos') ?>">Desativados</a>
-</div>
+<?= abas_nav([
+    ['Todos', url('usuarios'), !$inativos && $tipo === ''],
+    ['Admins', url('usuarios?tipo=admin'), $tipo === 'admin'],
+    ['Professores', url('usuarios?tipo=professor'), $tipo === 'professor'],
+    ['Responsáveis', url('usuarios?tipo=responsavel'), $tipo === 'responsavel'],
+    ['Desativados', url('usuarios?status=inativos'), (bool) $inativos],
+], 'Mostrar') ?>
 
 <?php if (!$usuarios): ?>
     <div class="card empty">Nada por aqui.</div>
