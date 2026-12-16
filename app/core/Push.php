@@ -281,7 +281,7 @@ class Push
                             'Content-Type: application/octet-stream',
                             'Content-Length: ' . strlen($corpo),
                             'TTL: 86400',            // se o celular estiver desligado, o serviço guarda por 24 h
-                            'Urgency: normal',
+                            'Urgency: high',       // entrega na hora, mesmo com o Android em economia de bateria
                         ],
                     ]);
                     $ca = (string) env('PUSH_CA_BUNDLE', '');   // XAMPP no Windows vem sem lista de certificados

@@ -200,6 +200,7 @@ CREATE TABLE chamada_ajustes (
   status         ENUM('presente','ausente') NOT NULL,   -- correção manual da chamada automática
   motivo         VARCHAR(255) NULL,
   usuario_id     INT UNSIGNED NULL,                      -- quem ajustou (professor/admin)
+  saida_em       DATETIME     NULL,
   registrado_em  DATETIME     NOT NULL,                  -- hora do ajuste (gerada pelo PHP)
   CONSTRAINT fk_caj_aluno   FOREIGN KEY (aluno_id)   REFERENCES alunos(id),
   CONSTRAINT fk_caj_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id),

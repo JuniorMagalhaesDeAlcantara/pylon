@@ -36,7 +36,7 @@ class Notificacao
      */
     public static function criarParaResponsaveis(int $alunoId, string $tipo, string $titulo, string $mensagem, ?string $link = null): void
     {
-        Database::pdo()->prepare(
+        $st = Database::pdo()->prepare(
             "INSERT INTO notificacoes (usuario_id, aluno_id, tipo, titulo, mensagem, link, created_at)
              SELECT DISTINCT u.id, ?, ?, ?, ?, ?, ?
                FROM aluno_pessoa ap
@@ -45,7 +45,11 @@ class Notificacao
               WHERE ap.aluno_id = ? AND ap.is_responsavel = 1
                 AND p.ativo = 1 AND u.ativo = 1 AND u.tipo = 'responsavel'
                 AND " . self::NAO_SILENCIADO
-        )->execute([$alunoId, $tipo, $titulo, mb_substr($mensagem, 0, 255), $link, date('Y-m-d H:i:s'), $alunoId, $tipo]);
+        );
+        $st->execute([$alunoId, $tipo, $titulo, mb_substr($mensagem, 0, 255), $link, date('Y-m-d H:i:s'), $alunoId, $tipo]);
+        if ($st->rowCount() === 0) {
+            Push::log("aviso '$tipo' do aluno $alunoId: ninguém recebeu (tipo desligado nas preferências ou responsável sem login)");
+        }
         Push::agendar(); // push no celular, no fim da requisição (depois do COMMIT)
     }
 
@@ -62,7 +66,7 @@ class Notificacao
 
         // 1) quem já tem a de hoje (e não silenciou o tipo): só mexe se o texto mudou
         $pdo->prepare(
-            'UPDATE notificacoes SET mensagem = ?, created_at = ?, lida = 0
+            'UPDATE notificacoes SET mensagem = ?, created_at = ?, lida = 0, push_em = NULL
               WHERE aluno_id = ? AND tipo = ? AND titulo = ? AND created_at >= ? AND created_at < ? AND mensagem <> ?
                 AND usuario_id NOT IN (SELECT usuario_id FROM notificacao_silenciadas WHERE tipo = ?)'
         )->execute([$msg, $agora, $alunoId, $tipo, $titulo, $ini, $fim, $msg, $tipo]);

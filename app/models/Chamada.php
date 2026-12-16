@@ -61,7 +61,7 @@ class Chamada
 
         $ids = array_keys($estados);
         $st = Database::pdo()->prepare(
-            'SELECT c.aluno_id, c.status, c.motivo, c.registrado_em, u.nome AS por
+            'SELECT c.aluno_id, c.status, c.motivo, c.registrado_em, c.saida_em, u.nome AS por
                FROM chamada_ajustes c LEFT JOIN usuarios u ON u.id = c.usuario_id
               WHERE c.dia = ? AND c.aluno_id IN (' . Database::placeholders($ids) . ')'
         );
@@ -69,7 +69,10 @@ class Chamada
         foreach ($st->fetchAll() as $aj) {
             $e = &$estados[(int) $aj['aluno_id']];
             $vale = $aj['status'] === 'presente'
-                ? $e['ultima_em'] === null
+                // sem registro de QR, só a saída lida depois da entrada manual, ou saída manual posterior ao último QR
+                ? ($e['ultima_em'] === null
+                    || ($e['entrada'] === null && $e['ultima_em'] >= $aj['registrado_em'])
+                    || ($aj['saida_em'] !== null && $e['ultima_em'] <= $aj['saida_em']))
                 : ($e['ultima_em'] !== null && $e['ultima_em'] <= $aj['registrado_em']);
             if (!$vale) {
                 unset($e);
@@ -81,7 +84,14 @@ class Chamada
             $e['ajuste_por'] = $aj['por'];
             $e['ajuste_em'] = $aj['registrado_em'];
             if ($aj['status'] === 'presente') {
-                $e['estado'] = 'presente';
+                if (substr($aj['registrado_em'], 0, 10) === $dia) {
+                    $e['entrada'] ??= date('H:i', strtotime($aj['registrado_em']));
+                }
+                $e['sem_entrada'] = false;
+                if ($aj['saida_em'] !== null) {
+                    $e['saida'] = date('H:i', strtotime($aj['saida_em']));
+                }
+                $e['estado'] = $e['saida'] !== null ? 'saiu' : 'presente';
             } else {
                 $e['estado'] = 'ausente';
                 $e['entrada'] = $e['saida'] = null;
@@ -99,8 +109,21 @@ class Chamada
             'INSERT INTO chamada_ajustes (aluno_id, dia, status, motivo, usuario_id, registrado_em)
              VALUES (?, ?, ?, ?, ?, ?)
              ON DUPLICATE KEY UPDATE status = VALUES(status), motivo = VALUES(motivo),
-                                     usuario_id = VALUES(usuario_id), registrado_em = VALUES(registrado_em)'
+                                     usuario_id = VALUES(usuario_id), registrado_em = VALUES(registrado_em), saida_em = NULL'
         )->execute([$alunoId, $dia, $status, $motivo, $usuarioId, date('Y-m-d H:i:s')]);
+    }
+
+    /** Saída manual de hoje (quem entrou por QR ou manualmente). Preserva a hora da entrada manual. */
+    public static function registrarSaida(int $alunoId, string $dia, ?string $motivo, int $usuarioId): void
+    {
+        $agora = date('Y-m-d H:i:s');
+        Database::pdo()->prepare(
+            'INSERT INTO chamada_ajustes (aluno_id, dia, status, motivo, usuario_id, registrado_em, saida_em)
+             VALUES (?, ?, \'presente\', ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE registrado_em = IF(status = \'presente\', registrado_em, VALUES(registrado_em)),
+                                     status = \'presente\', motivo = COALESCE(VALUES(motivo), motivo),
+                                     usuario_id = VALUES(usuario_id), saida_em = VALUES(saida_em)'
+        )->execute([$alunoId, $dia, $motivo, $usuarioId, $agora, $agora]);
     }
 
     /** Volta ao automático (apaga o ajuste). */

@@ -49,7 +49,7 @@ class PortariaController extends Controller
         $pessoa = $this->pessoaLida();
 
         $criancas = Movimentacao::criancasAutorizadas((int) $pessoa['id']);
-        $estados = Movimentacao::estadoDoDia(array_map(fn ($c) => (int) $c['id'], $criancas), date('Y-m-d'));
+        $estados = Chamada::estadoEfetivo(array_map(fn ($c) => (int) $c['id'], $criancas), date('Y-m-d'));
         foreach ($criancas as &$c) {
             $c += $estados[(int) $c['id']];
             $c['acao'] = Movimentacao::acaoSugerida($c);
@@ -71,7 +71,7 @@ class PortariaController extends Controller
         foreach (Movimentacao::criancasAutorizadas((int) $pessoa['id']) as $c) {
             $autorizadas[(int) $c['id']] = $c;
         }
-        $estados = Movimentacao::estadoDoDia(array_keys($autorizadas), date('Y-m-d'));
+        $estados = Chamada::estadoEfetivo(array_keys($autorizadas), date('Y-m-d'));
 
         $feitos = [];
         $pulados = [];
@@ -135,7 +135,7 @@ class PortariaController extends Controller
             $this->redirect('portaria/confirmar');
         }
 
-        $estado = Movimentacao::estadoDoDia([$alunoId], date('Y-m-d'))[$alunoId];
+        $estado = Chamada::estadoEfetivo([$alunoId], date('Y-m-d'))[$alunoId];
         if ($estado['estado'] !== 'ausente') {
             flash($estado['estado'] === 'presente'
                 ? 'Essa criança está na creche: use o registro normal de saída.'

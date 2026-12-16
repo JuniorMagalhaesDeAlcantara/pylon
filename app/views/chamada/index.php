@@ -52,11 +52,14 @@
                 <input type="hidden" name="aluno_id" value="<?= (int) $a['id'] ?>">
                 <input type="hidden" name="data" value="<?= e($dia) ?>">
                 <input type="hidden" name="turma" value="<?= (int) $turma ?>">
+                <?php if ($a['estado'] === 'ausente' && !$a['manual']): ?>
+                    <button class="btn-sm secondary" name="acao" value="presente" type="submit">Entrada manual</button>
+                <?php elseif ($a['estado'] === 'presente' && $ehHoje): ?>
+                    <button class="btn-sm" name="acao" value="saida" type="submit">Saída manual</button>
+                <?php endif; ?>
                 <?php if ($a['manual']): ?>
-                    <button class="btn-sm secondary" name="acao" value="automatico" type="submit">Voltar ao automático</button>
-                <?php elseif ($a['estado'] === 'ausente'): ?>
-                    <button class="btn-sm secondary" name="acao" value="presente" type="submit">Marcar presente</button>
-                <?php else: ?>
+                    <button class="btn-sm secondary" name="acao" value="automatico" type="submit">Desfazer manual</button>
+                <?php elseif ($a['estado'] !== 'ausente'): ?>
                     <button class="btn-sm danger" name="acao" value="ausente" type="submit">Marcar ausente</button>
                 <?php endif; ?>
             </form>

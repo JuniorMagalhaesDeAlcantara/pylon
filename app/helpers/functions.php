@@ -127,7 +127,7 @@ function estado_badge(string $estado): string
 function estado_texto(array $e, bool $hoje = true, bool $interno = true): string
 {
     // $interno=false (responsável): não expõe falhas de registro da creche.
-    if (!empty($e['manual'])) {
+    if (!empty($e['manual']) && $e['estado'] !== 'saiu') {
         return $e['estado'] === 'presente'
             ? 'Presença confirmada pela equipe'
             : ($interno ? 'Ausência marcada pela equipe' : ($hoje ? 'Ainda não chegou hoje' : 'Sem registro neste dia'));
