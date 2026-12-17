@@ -121,6 +121,11 @@ return [
     'GET /relatorios/imprimir'  => 'RelatorioController@imprimir', // relatório completo para imprimir/PDF
     'GET /relatorios/xlsx'      => 'RelatorioController@xlsx',     // planilha Excel com todos os dados
     'GET /relatorios/csv'       => 'RelatorioController@csv',      // o mesmo em CSV
+    // Financeiro (admin; só com FINANCEIRO_ATIVO=1)
+    'GET /financeiro/planos'             => 'FinanceiroController@planos',
+    'POST /financeiro/planos'            => 'FinanceiroController@salvarPlano',
+    'POST /financeiro/planos/{id}/ativo' => 'FinanceiroController@alternarPlano',
+
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 
