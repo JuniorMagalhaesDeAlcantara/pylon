@@ -36,6 +36,7 @@ $passos = [
 <?php if ((string) env('FINANCEIRO_ATIVO', '0') === '1'): ?>
 <div class="section-h"><span>Financeiro</span></div>
 <a class="tip" href="<?= url('financeiro/planos') ?>"><span>💰</span><span class="grow"><strong>Planos</strong><small>Valores das mensalidades</small></span><span class="chev">›</span></a>
+<a class="tip" href="<?= url('financeiro/contratos') ?>"><span>📄</span><span class="grow"><strong>Contratos</strong><small>Responsável financeiro e vencimento</small></span><span class="chev">›</span></a>
 <?php endif; ?>
 
 <div class="section-h"><span>Sistema</span></div>

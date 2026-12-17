@@ -113,6 +113,10 @@ class PessoaController extends Controller
             flash('Esta pessoa já trouxe ou buscou criança: o histórico da portaria precisa ser mantido. Use "Desativar pessoa".', 'erro');
             $this->redirect("pessoas/$id");
         }
+        if (FinContrato::pessoaTemContrato($id)) {
+            flash('Esta pessoa é responsável financeiro em um contrato e não pode ser excluída. Use "Desativar pessoa".', 'erro');
+            $this->redirect("pessoas/$id");
+        }
         $loginApagado = Pessoa::excluir($id);
         flash('Cadastro de ' . $pessoa['nome'] . ' excluído.'
             . ($pessoa['usuario_id'] && !$loginApagado ? ' O login tinha registros no sistema, então foi desativado em vez de apagado.' : ''));
