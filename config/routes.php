@@ -136,6 +136,11 @@ return [
     'POST /financeiro/cobrancas/{id}/estornar' => 'FinanceiroController@estornar',
     'POST /financeiro/cobrancas/{id}/cancelar' => 'FinanceiroController@cancelarCobranca',
 
+    'GET /mensalidades'              => 'FinanceiroController@minhas',
+    'GET /mensalidades/{id}'         => 'FinanceiroController@minhas',   // destino do push
+    'GET /financeiro/relatorio'      => 'FinanceiroController@relatorio',
+    'POST /financeiro/lembretes'     => 'FinanceiroController@lembrar',
+
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

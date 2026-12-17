@@ -1,0 +1,11 @@
+<a class="back" href="<?= url('') ?>">‹ Início</a>
+<div class="head"><div><h2 class="title">Minhas mensalidades</h2></div></div>
+
+<?php if (!$cobrancas): ?><div class="card empty">Nenhuma mensalidade no seu nome.</div><?php endif; ?>
+<?php foreach ($cobrancas as $c):
+    $status = $c['status'] === 'paga' ? 'Paga' : ($c['vencimento'] < date('Y-m-d') ? 'Atrasada' : 'Em aberto'); ?>
+<div class="card">
+    <strong><?= e($c['aluno']) ?> · <?= e(substr($c['competencia'], 5) . '/' . substr($c['competencia'], 0, 4)) ?></strong>
+    <p class="sub">R$ <?= number_format((float) $c['valor'], 2, ',', '.') ?> · vence <?= date('d/m/Y', strtotime($c['vencimento'])) ?> · <b><?= $status ?></b></p>
+</div>
+<?php endforeach; ?>

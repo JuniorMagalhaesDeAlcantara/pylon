@@ -1,3 +1,6 @@
+<?php if (($user['tipo'] ?? '') === 'responsavel' && (string) env('FINANCEIRO_ATIVO', '0') === '1'): ?>
+<a class="tip" href="<?= url('mensalidades') ?>"><span>💰</span><span class="grow"><strong>Minhas mensalidades</strong><small>Vencimentos e pagamentos</small></span><span class="chev">›</span></a>
+<?php endif; ?>
 <?php
 $rotulo = ['admin' => 'Administração', 'professor' => 'Professor(a)', 'responsavel' => 'Responsável'][$user['tipo']] ?? '';
 ?>

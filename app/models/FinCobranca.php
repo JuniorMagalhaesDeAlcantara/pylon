@@ -35,6 +35,70 @@ class FinCobranca
         return $st->fetchAll();
     }
 
+    /** Só o que está no nome do usuário (responsável financeiro). */
+    public static function doResponsavel(int $usuarioId): array
+    {
+        $st = Database::pdo()->prepare(
+            "SELECT co.*, a.nome AS aluno
+               FROM fin_cobrancas co
+               JOIN fin_contratos c ON c.id = co.contrato_id
+               JOIN alunos a ON a.id = c.aluno_id
+               JOIN pessoas p ON p.id = c.pessoa_id
+              WHERE p.usuario_id = ? AND p.ativo = 1 AND co.status <> 'cancelada'
+              ORDER BY co.status = 'paga', co.vencimento"
+        );
+        $st->execute([$usuarioId]);
+        return $st->fetchAll();
+    }
+
+    /** Avisa só o responsável financeiro: atrasadas ou vencendo em até 3 dias, 1 aviso por cobrança por dia. */
+    public static function lembrar(): int
+    {
+        $st = Database::pdo()->prepare(
+            "INSERT INTO notificacoes (usuario_id, aluno_id, tipo, titulo, mensagem, link, created_at)
+             SELECT u.id, c.aluno_id, 'aviso', 'Lembrete de mensalidade',
+                    CONCAT('Mensalidade com vencimento em ', DATE_FORMAT(co.vencimento, '%d/%m'), ' está em aberto. Toque para ver.'),
+                    CONCAT('mensalidades/', co.id), ?
+               FROM fin_cobrancas co
+               JOIN fin_contratos c ON c.id = co.contrato_id
+               JOIN pessoas p ON p.id = c.pessoa_id AND p.ativo = 1
+               JOIN usuarios u ON u.id = p.usuario_id AND u.ativo = 1 AND u.tipo = 'responsavel'
+              WHERE co.status = 'aberta' AND co.vencimento <= ?
+                AND NOT EXISTS (SELECT 1 FROM notificacoes n WHERE n.usuario_id = u.id
+                                AND n.link = CONCAT('mensalidades/', co.id) AND n.created_at >= ?)"
+        );
+        $st->execute([date('Y-m-d H:i:s'), date('Y-m-d', strtotime('+3 days')), date('Y-m-d 00:00:00')]);
+        Push::agendar();
+        return $st->rowCount();
+    }
+
+    public static function resumo(string $comp): array
+    {
+        $st = Database::pdo()->prepare(
+            "SELECT COALESCE(SUM(co.valor), 0) AS previsto,
+                    COALESCE(SUM((SELECT SUM(pg.valor) FROM fin_pagamentos pg WHERE pg.cobranca_id = co.id AND pg.estornado_em IS NULL)), 0) AS recebido
+               FROM fin_cobrancas co WHERE co.competencia = ? AND co.status <> 'cancelada'"
+        );
+        $st->execute([$comp]);
+        return $st->fetch();
+    }
+
+    public static function inadimplentes(): array
+    {
+        $st = Database::pdo()->prepare(
+            "SELECT p.nome AS responsavel, p.telefone, a.nome AS aluno, COUNT(*) AS qtd, SUM(co.valor) AS total, MIN(co.vencimento) AS desde
+               FROM fin_cobrancas co
+               JOIN fin_contratos c ON c.id = co.contrato_id
+               JOIN alunos a ON a.id = c.aluno_id
+               JOIN pessoas p ON p.id = c.pessoa_id
+              WHERE co.status = 'aberta' AND co.vencimento < ?
+              GROUP BY p.id, a.id, p.nome, p.telefone, a.nome
+              ORDER BY desde"
+        );
+        $st->execute([date('Y-m-d')]);
+        return $st->fetchAll();
+    }
+
     public static function baixar(int $id, string $valor, string $data, string $forma, int $usuarioId): bool
     {
         $pdo = Database::pdo();

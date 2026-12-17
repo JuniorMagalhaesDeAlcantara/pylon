@@ -161,6 +161,33 @@ class FinanceiroController extends Controller
         $this->voltar($this->mes($_POST['mes'] ?? ''));
     }
 
+    public function minhas(): void
+    {
+        $user = Auth::requireRole('responsavel');
+        if ((string) env('FINANCEIRO_ATIVO', '0') !== '1') {
+            Controller::renderError(404);
+        }
+        $this->view('financeiro/minhas', ['cobrancas' => FinCobranca::doResponsavel((int) $user['id'])]);
+    }
+
+    public function relatorio(): void
+    {
+        $this->exigir();
+        $comp = $this->mes($_GET['mes'] ?? '');
+        $this->view('financeiro/relatorio', [
+            'comp' => $comp, 'resumo' => FinCobranca::resumo($comp), 'devedores' => FinCobranca::inadimplentes(),
+        ]);
+    }
+
+    public function lembrar(): void
+    {
+        $this->exigir();
+        csrf_check();
+        $n = FinCobranca::lembrar();
+        flash($n ? "$n lembrete(s) enviado(s)." : 'Nenhum lembrete novo para hoje.');
+        $this->redirect('financeiro/relatorio');
+    }
+
     private function mes(mixed $v): string
     {
         return is_string($v) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $v) ? $v : date('Y-m');
