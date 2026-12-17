@@ -130,6 +130,12 @@ return [
     'POST /financeiro/contratos'               => 'FinanceiroController@salvarContrato',
     'POST /financeiro/contratos/{id}/encerrar' => 'FinanceiroController@encerrarContrato',
 
+    'GET /financeiro/cobrancas'                => 'FinanceiroController@cobrancas',
+    'POST /financeiro/cobrancas/gerar'         => 'FinanceiroController@gerarCobrancas',
+    'POST /financeiro/cobrancas/{id}/baixa'    => 'FinanceiroController@baixar',
+    'POST /financeiro/cobrancas/{id}/estornar' => 'FinanceiroController@estornar',
+    'POST /financeiro/cobrancas/{id}/cancelar' => 'FinanceiroController@cancelarCobranca',
+
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

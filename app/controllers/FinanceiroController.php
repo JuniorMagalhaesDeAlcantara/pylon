@@ -104,6 +104,73 @@ class FinanceiroController extends Controller
         ]);
     }
 
+    public function cobrancas(): void
+    {
+        $this->exigir();
+        $comp = $this->mes($_GET['mes'] ?? '');
+        $this->view('financeiro/cobrancas', ['comp' => $comp, 'cobrancas' => FinCobranca::doMes($comp)]);
+    }
+
+    public function gerarCobrancas(): void
+    {
+        $this->exigir();
+        csrf_check();
+        $comp = $this->mes($_POST['mes'] ?? '');
+        $n = FinCobranca::gerar($comp);
+        flash($n ? "$n cobrança(s) gerada(s)." : 'Nada novo para gerar neste mês.');
+        $this->voltar($comp);
+    }
+
+    public function baixar(int $id): void
+    {
+        $this->exigir();
+        csrf_check();
+        $valor = str_replace(' ', '', input_str('valor', 15));
+        if (str_contains($valor, ',')) {
+            $valor = str_replace(['.', ','], ['', '.'], $valor);
+        }
+        $data = input_str('data', 10);
+        $d = DateTime::createFromFormat('Y-m-d', $data);
+        $forma = input_str('forma', 20);
+        if (!preg_match('/^\d{1,7}(\.\d{1,2})?$/', $valor) || (float) $valor <= 0
+            || !$d || $d->format('Y-m-d') !== $data || $data > date('Y-m-d') || !isset(FinCobranca::FORMAS[$forma])) {
+            flash('Confira valor, data e forma de pagamento.', 'erro');
+        } elseif (FinCobranca::baixar($id, $valor, $data, $forma, (int) Auth::user()['id'])) {
+            flash('Pagamento registrado.');
+        } else {
+            flash('Essa cobrança não está mais em aberto.', 'erro');
+        }
+        $this->voltar($this->mes($_POST['mes'] ?? ''));
+    }
+
+    public function estornar(int $id): void
+    {
+        $this->exigir();
+        csrf_check();
+        $ok = FinCobranca::estornar($id, (int) Auth::user()['id']);
+        flash($ok ? 'Baixa estornada.' : 'Não há baixa para estornar.', $ok ? 'ok' : 'erro');
+        $this->voltar($this->mes($_POST['mes'] ?? ''));
+    }
+
+    public function cancelarCobranca(int $id): void
+    {
+        $this->exigir();
+        csrf_check();
+        $ok = FinCobranca::cancelar($id, (int) Auth::user()['id']);
+        flash($ok ? 'Cobrança cancelada.' : 'Só dá para cancelar cobrança em aberto.', $ok ? 'ok' : 'erro');
+        $this->voltar($this->mes($_POST['mes'] ?? ''));
+    }
+
+    private function mes(mixed $v): string
+    {
+        return is_string($v) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $v) ? $v : date('Y-m');
+    }
+
+    private function voltar(string $comp): void
+    {
+        $this->redirect('financeiro/cobrancas?mes=' . $comp);
+    }
+
     private function tela(?array $plano, ?string $erro = null): void
     {
         $this->view('financeiro/planos', ['planos' => FinPlano::listar(), 'plano' => $plano, 'erro' => $erro]);

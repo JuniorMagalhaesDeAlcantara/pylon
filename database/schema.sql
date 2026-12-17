@@ -525,3 +525,10 @@ CREATE TABLE IF NOT EXISTS fin_pagamentos (
   FOREIGN KEY (cobranca_id) REFERENCES fin_cobrancas(id),
   FOREIGN KEY (usuario_id)  REFERENCES usuarios(id)
 ) ENGINE=InnoDB;
+
+ALTER TABLE fin_cobrancas
+  ADD cancelado_por INT UNSIGNED NULL,
+  ADD cancelado_em  DATETIME NULL;
+ALTER TABLE fin_pagamentos
+  ADD estornado_por INT UNSIGNED NULL,
+  ADD estornado_em  DATETIME NULL;
