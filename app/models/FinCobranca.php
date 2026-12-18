@@ -99,7 +99,35 @@ class FinCobranca
         return $st->fetchAll();
     }
 
-    public static function baixar(int $id, string $valor, string $data, string $forma, int $usuarioId): bool
+    public static function buscar(int $id): ?array
+    {
+        $st = Database::pdo()->prepare(
+            'SELECT co.*, c.pessoa_id, p.nome AS responsavel, p.documento
+               FROM fin_cobrancas co
+               JOIN fin_contratos c ON c.id = co.contrato_id
+               JOIN pessoas p ON p.id = c.pessoa_id
+              WHERE co.id = ?'
+        );
+        $st->execute([$id]);
+        return $st->fetch() ?: null;
+    }
+
+    public static function porGateway(string $gatewayId): ?array
+    {
+        if ($gatewayId === '') {
+            return null;
+        }
+        $st = Database::pdo()->prepare('SELECT id FROM fin_cobrancas WHERE gateway_id = ?');
+        $st->execute([$gatewayId]);
+        return $st->fetch() ?: null;
+    }
+
+    public static function setGateway(int $id, ?string $gatewayId, ?string $url): void
+    {
+        Database::pdo()->prepare('UPDATE fin_cobrancas SET gateway_id = ?, gateway_url = ? WHERE id = ?')->execute([$gatewayId, $url, $id]);
+    }
+
+    public static function baixar(int $id, string $valor, string $data, string $forma, ?int $usuarioId): bool
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();
@@ -119,7 +147,7 @@ class FinCobranca
         }
     }
 
-    public static function estornar(int $id, int $usuarioId): bool
+    public static function estornar(int $id, ?int $usuarioId): bool
     {
         $pdo = Database::pdo();
         $pdo->beginTransaction();

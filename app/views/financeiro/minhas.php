@@ -7,5 +7,8 @@
 <div class="card">
     <strong><?= e($c['aluno']) ?> · <?= e(substr($c['competencia'], 5) . '/' . substr($c['competencia'], 0, 4)) ?></strong>
     <p class="sub">R$ <?= number_format((float) $c['valor'], 2, ',', '.') ?> · vence <?= date('d/m/Y', strtotime($c['vencimento'])) ?> · <b><?= $status ?></b></p>
+    <?php if ($c['status'] === 'aberta' && $c['gateway_url']): ?>
+    <a class="btn" href="<?= e($c['gateway_url']) ?>" target="_blank" rel="noopener">Pagar com Pix ou boleto</a>
+    <?php endif; ?>
 </div>
 <?php endforeach; ?>

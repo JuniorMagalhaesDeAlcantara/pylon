@@ -135,6 +135,8 @@ class FinanceiroController extends Controller
         if (!preg_match('/^\d{1,7}(\.\d{1,2})?$/', $valor) || (float) $valor <= 0
             || !$d || $d->format('Y-m-d') !== $data || $data > date('Y-m-d') || !isset(FinCobranca::FORMAS[$forma])) {
             flash('Confira valor, data e forma de pagamento.', 'erro');
+        } elseif (!$this->tirarDoGateway($id)) {
+            // o aviso de erro já foi definido
         } elseif (FinCobranca::baixar($id, $valor, $data, $forma, (int) Auth::user()['id'])) {
             flash('Pagamento registrado.');
         } else {
@@ -156,6 +158,9 @@ class FinanceiroController extends Controller
     {
         $this->exigir();
         csrf_check();
+        if (!$this->tirarDoGateway($id)) {
+            $this->voltar($this->mes($_POST['mes'] ?? ''));
+        }
         $ok = FinCobranca::cancelar($id, (int) Auth::user()['id']);
         flash($ok ? 'Cobrança cancelada.' : 'Só dá para cancelar cobrança em aberto.', $ok ? 'ok' : 'erro');
         $this->voltar($this->mes($_POST['mes'] ?? ''));
@@ -186,6 +191,49 @@ class FinanceiroController extends Controller
         $n = FinCobranca::lembrar();
         flash($n ? "$n lembrete(s) enviado(s)." : 'Nenhum lembrete novo para hoje.');
         $this->redirect('financeiro/relatorio');
+    }
+
+    public function emitir(int $id): void
+    {
+        $this->exigir();
+        csrf_check();
+        $cob = FinCobranca::buscar($id) ?? Controller::renderError(404);
+        $gw = $this->gateway();
+        if (!$gw || $cob['status'] !== 'aberta') {
+            flash('Gateway não configurado ou cobrança fora de aberto.', 'erro');
+        } else {
+            try {
+                $r = $gw->emitir($cob);
+                FinCobranca::setGateway($id, $r['id'], $r['url']);
+                flash('Link de pagamento gerado.');
+            } catch (RuntimeException $e) {
+                flash($e->getMessage(), 'erro');
+            }
+        }
+        $this->voltar($cob['competencia']);
+    }
+
+    private function gateway(): ?GatewayPagamento
+    {
+        return env('FIN_GATEWAY', '') === 'asaas' ? new AsaasGateway() : null;
+    }
+
+    /** Antes de baixa manual ou cancelamento: remove do provedor para ninguém pagar duas vezes. */
+    private function tirarDoGateway(int $id): bool
+    {
+        $cob = FinCobranca::buscar($id);
+        if (!$cob || $cob['status'] !== 'aberta' || !$cob['gateway_id']) {
+            return true;
+        }
+        try {
+            $gw = $this->gateway() ?? throw new RuntimeException('Gateway desligado.');
+            $gw->cancelar($cob['gateway_id']);
+            FinCobranca::setGateway($id, null, null);
+            return true;
+        } catch (RuntimeException $e) {
+            flash('Não foi possível remover o link no gateway: ' . $e->getMessage(), 'erro');
+            return false;
+        }
     }
 
     private function mes(mixed $v): string

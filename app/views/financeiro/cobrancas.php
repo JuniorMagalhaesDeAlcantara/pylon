@@ -22,6 +22,11 @@
     <strong><?= e($c['aluno']) ?></strong>
     <p class="sub"><?= e($c['responsavel']) ?> · R$ <?= number_format((float) $c['valor'], 2, ',', '.') ?> · vence <?= date('d/m', strtotime($c['vencimento'])) ?> · <b><?= $atrasada ? 'Atrasada' : ucfirst($c['status']) ?></b></p>
     <?php if ($c['status'] === 'aberta'): ?>
+    <?php if ($c['gateway_url']): ?>
+    <p><a href="<?= e($c['gateway_url']) ?>" target="_blank" rel="noopener">Abrir link de pagamento</a></p>
+    <?php elseif (env('FIN_GATEWAY', '') === 'asaas'): ?>
+    <form method="post" action="<?= $acao ?>/emitir"><?= csrf_field() ?><button class="btn-sm" type="submit">Gerar Pix/boleto</button></form>
+    <?php endif; ?>
     <details>
         <summary>Dar baixa</summary>
         <form method="post" action="<?= $acao ?>/baixa">

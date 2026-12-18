@@ -141,6 +141,9 @@ return [
     'GET /financeiro/relatorio'      => 'FinanceiroController@relatorio',
     'POST /financeiro/lembretes'     => 'FinanceiroController@lembrar',
 
+    'POST /financeiro/cobrancas/{id}/emitir' => 'FinanceiroController@emitir',
+    'POST /webhook/asaas'                    => 'WebhookController@asaas',
+
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

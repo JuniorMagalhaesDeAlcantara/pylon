@@ -532,3 +532,5 @@ ALTER TABLE fin_cobrancas
 ALTER TABLE fin_pagamentos
   ADD estornado_por INT UNSIGNED NULL,
   ADD estornado_em  DATETIME NULL;
+
+ALTER TABLE fin_cobrancas ADD gateway_url VARCHAR(255) NULL;
