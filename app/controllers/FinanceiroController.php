@@ -15,9 +15,47 @@ class FinanceiroController extends Controller
     public function inicio(): void
     {
         $this->exigir();
-        $this->view('financeiro/index', [
-            'resumo' => FinCobranca::resumo(date('Y-m')), 'atrasos' => count(FinCobranca::inadimplentes()),
-        ]);
+        $comp = $this->mes($_GET['mes'] ?? '');
+        $this->view('financeiro/index', ['comp' => $comp, 'resumo' => FinCobranca::resumo($comp), 'planos' => FinPlano::listar()]);
+    }
+
+    /** CSV simples (abre no Excel). mes vazio = todos os meses. */
+    public function exportar(): void
+    {
+        $this->exigir();
+        $mes = $this->filtroMes($_GET['mes'] ?? '');
+        $linhas = FinCobranca::listar($mes, $this->filtros());
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="financeiro-' . ($mes ?? 'geral') . '.csv"');
+        $o = fopen('php://output', 'w');
+        fwrite($o, "\xEF\xBB\xBF");
+        $seguro = static fn ($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : $v;   // evita fórmula no Excel
+        fputcsv($o, ['Mês', 'Aluno', 'Responsável', 'Plano', 'Descrição', 'Valor', 'Vencimento', 'Situação', 'Pago em', 'Valor pago', 'Forma'], ';');
+        foreach ($linhas as $l) {
+            $sit = $l['status'] === 'aberta' ? ($l['vencimento'] < date('Y-m-d') ? 'Atrasada' : 'A vencer') : ucfirst($l['status']);
+            fputcsv($o, [
+                $l['competencia'], $seguro($l['aluno']), $seguro($l['responsavel']), $seguro($l['plano']), $seguro((string) $l['descricao']),
+                number_format((float) $l['valor'], 2, ',', ''), date('d/m/Y', strtotime($l['vencimento'])), $sit,
+                $l['pago_em'] ? date('d/m/Y', strtotime($l['pago_em'])) : '',
+                $l['valor_pago'] !== null ? number_format((float) $l['valor_pago'], 2, ',', '') : '', $l['forma'] ?? '',
+            ], ';');
+        }
+        fclose($o);
+        exit;
+    }
+
+    private function filtros(): array
+    {
+        return [
+            'status' => isset(FinCobranca::STATUS[(string) ($_GET['status'] ?? '')]) ? (string) ($_GET['status'] ?? '') : '',
+            'plano' => (int) ($_GET['plano'] ?? 0),
+            'q' => mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 60),
+        ];
+    }
+
+    private function filtroMes(mixed $v): ?string
+    {
+        return is_string($v) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $v) ? $v : null;
     }
 
     public function planos(): void
@@ -116,7 +154,8 @@ class FinanceiroController extends Controller
     {
         $this->exigir();
         $comp = $this->mes($_GET['mes'] ?? '');
-        $this->view('financeiro/cobrancas', ['comp' => $comp, 'cobrancas' => FinCobranca::doMes($comp),
+        $f = $this->filtros();
+        $this->view('financeiro/cobrancas', ['comp' => $comp, 'f' => $f, 'planos' => FinPlano::listar(), 'cobrancas' => FinCobranca::listar($comp, $f),
             'contratos' => array_filter(FinContrato::listar(), fn ($c) => !$c['fim'])]);
     }
 
@@ -315,6 +354,37 @@ class FinanceiroController extends Controller
         $v = input_str($campo, 10);
         $d = DateTime::createFromFormat('Y-m-d', $v);
         return $d && $d->format('Y-m-d') === $v ? $v : null;
+    }
+
+    public function lembrarCobranca(int $id): void
+    {
+        $this->exigir();
+        csrf_check();
+        $n = FinCobranca::lembrar([$id]);
+        flash($n ? 'Lembrete enviado ao responsável.' : 'Não enviado: já avisado hoje, cobrança fora de aberto ou responsável sem acesso ao app.', $n ? 'ok' : 'erro');
+        $this->voltarFiltros();
+    }
+
+    public function lembrarLista(): void
+    {
+        $this->exigir();
+        csrf_check();
+        $ids = array_filter(array_map('intval', (array) ($_POST['ids'] ?? [])));
+        $n = FinCobranca::lembrar($ids);
+        $sem = count($ids) - $n;
+        flash($n ? "$n lembrete(s) enviado(s)." . ($sem > 0 ? " $sem sem envio (já avisados hoje ou sem acesso ao app)." : '') : 'Nenhum lembrete enviado: todos já foram avisados hoje ou não têm acesso ao app.', $n ? 'ok' : 'erro');
+        $this->voltarFiltros();
+    }
+
+    private function voltarFiltros(): void
+    {
+        $qs = ['mes' => $this->mes($_POST['mes'] ?? '')];
+        foreach (['status', 'plano', 'q'] as $k) {
+            if (($v = trim((string) ($_POST[$k] ?? ''))) !== '') {
+                $qs[$k] = mb_substr($v, 0, 60);
+            }
+        }
+        $this->redirect('financeiro/cobrancas?' . http_build_query($qs));
     }
 
     private function mes(mixed $v): string

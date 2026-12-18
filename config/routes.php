@@ -123,6 +123,7 @@ return [
     'GET /relatorios/csv'       => 'RelatorioController@csv',      // o mesmo em CSV
     // Financeiro (admin; só com FINANCEIRO_ATIVO=1)
     'GET /financeiro'                    => 'FinanceiroController@inicio',
+    'GET /financeiro/exportar'           => 'FinanceiroController@exportar',
     'GET /financeiro/planos'             => 'FinanceiroController@planos',
     'POST /financeiro/planos'            => 'FinanceiroController@salvarPlano',
     'POST /financeiro/planos/{id}/ativo' => 'FinanceiroController@alternarPlano',
@@ -145,6 +146,8 @@ return [
     'POST /financeiro/cobrancas/{id}/emitir' => 'FinanceiroController@emitir',
     'POST /webhook/asaas'                    => 'WebhookController@asaas',
 
+    'POST /financeiro/cobrancas/lembrar'       => 'FinanceiroController@lembrarLista',
+    'POST /financeiro/cobrancas/{id}/lembrar'  => 'FinanceiroController@lembrarCobranca',
     'POST /financeiro/cobrancas/avulsa'      => 'FinanceiroController@avulsa',
     'POST /financeiro/cobrancas/{id}/editar' => 'FinanceiroController@editarCobranca',
     'GET /financeiro/encargos'               => 'FinanceiroController@encargos',
