@@ -127,6 +127,22 @@ class FinCobranca
         Database::pdo()->prepare('UPDATE fin_cobrancas SET gateway_id = ?, gateway_url = ? WHERE id = ?')->execute([$gatewayId, $url, $id]);
     }
 
+    public static function editar(int $id, string $valor, string $vencimento, int $usuarioId): bool
+    {
+        $st = Database::pdo()->prepare(
+            "UPDATE fin_cobrancas SET valor = ?, vencimento = ?, alterado_por = ?, alterado_em = NOW() WHERE id = ? AND status = 'aberta'"
+        );
+        $st->execute([$valor, $vencimento, $usuarioId, $id]);
+        return $st->rowCount() === 1;
+    }
+
+    public static function avulsa(int $contratoId, string $descricao, string $valor, string $vencimento): void
+    {
+        Database::pdo()->prepare(
+            'INSERT INTO fin_cobrancas (contrato_id, competencia, tipo, descricao, valor, vencimento) VALUES (?, ?, ?, ?, ?, ?)'
+        )->execute([$contratoId, substr($vencimento, 0, 7), 'avulsa-' . bin2hex(random_bytes(5)), $descricao, $valor, $vencimento]);
+    }
+
     public static function baixar(int $id, string $valor, string $data, string $forma, ?int $usuarioId): bool
     {
         $pdo = Database::pdo();

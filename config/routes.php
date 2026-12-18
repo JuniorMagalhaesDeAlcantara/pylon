@@ -144,6 +144,11 @@ return [
     'POST /financeiro/cobrancas/{id}/emitir' => 'FinanceiroController@emitir',
     'POST /webhook/asaas'                    => 'WebhookController@asaas',
 
+    'POST /financeiro/cobrancas/avulsa'      => 'FinanceiroController@avulsa',
+    'POST /financeiro/cobrancas/{id}/editar' => 'FinanceiroController@editarCobranca',
+    'GET /financeiro/encargos'               => 'FinanceiroController@encargos',
+    'POST /financeiro/encargos'              => 'FinanceiroController@salvarEncargos',
+
     // Atalho dos cadastros (admin)
     'GET /cadastros'            => 'DashboardController@cadastros',
 

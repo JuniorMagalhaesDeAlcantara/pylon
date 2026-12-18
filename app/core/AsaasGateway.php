@@ -11,10 +11,17 @@ class AsaasGateway implements GatewayPagamento
                 return ['id' => $p['id'], 'url' => $p['invoiceUrl']];
             }
         }
-        $p = $this->api('POST', '/payments', [
-            'customer' => $this->cliente($c), 'billingType' => 'UNDEFINED', 'value' => (float) $c['valor'],
+        // Vencida: emite já corrigida para hoje, sem encargos novos (para não cobrar a multa duas vezes)
+        $vencida = $c['vencimento'] < date('Y-m-d');
+        $cfg = FinConfig::ler();
+        $encargos = $vencida ? [] : array_filter([
+            'fine' => (float) $cfg['multa'] > 0 ? ['value' => (float) $cfg['multa'], 'type' => 'PERCENTAGE'] : null,
+            'interest' => (float) $cfg['juros_mes'] > 0 ? ['value' => (float) $cfg['juros_mes']] : null,
+        ]);
+        $p = $this->api('POST', '/payments', $encargos + [
+            'customer' => $this->cliente($c), 'billingType' => 'UNDEFINED', 'value' => FinConfig::corrigido((float) $c['valor'], $c['vencimento']),
             'dueDate' => max($c['vencimento'], date('Y-m-d')),   // o Asaas não aceita vencimento passado
-            'description' => 'Mensalidade ' . $c['competencia'], 'externalReference' => $ref,
+            'description' => $c['descricao'] ?: 'Mensalidade ' . $c['competencia'], 'externalReference' => $ref,
         ]);
         return ['id' => $p['id'], 'url' => $p['invoiceUrl']];
     }

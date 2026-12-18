@@ -108,7 +108,8 @@ class FinanceiroController extends Controller
     {
         $this->exigir();
         $comp = $this->mes($_GET['mes'] ?? '');
-        $this->view('financeiro/cobrancas', ['comp' => $comp, 'cobrancas' => FinCobranca::doMes($comp)]);
+        $this->view('financeiro/cobrancas', ['comp' => $comp, 'cobrancas' => FinCobranca::doMes($comp),
+            'contratos' => array_filter(FinContrato::listar(), fn ($c) => !$c['fim'])]);
     }
 
     public function gerarCobrancas(): void
@@ -234,6 +235,78 @@ class FinanceiroController extends Controller
             flash('Não foi possível remover o link no gateway: ' . $e->getMessage(), 'erro');
             return false;
         }
+    }
+
+    public function editarCobranca(int $id): void
+    {
+        $this->exigir();
+        csrf_check();
+        $cob = FinCobranca::buscar($id) ?? Controller::renderError(404);
+        $valor = $this->decimal('valor');
+        $venc = $this->data('vencimento');
+        if ($valor === null || (float) $valor <= 0 || $venc === null) {
+            flash('Confira o valor e o vencimento.', 'erro');
+        } elseif ($this->tirarDoGateway($id)) {
+            $ok = FinCobranca::editar($id, $valor, $venc, (int) Auth::user()['id']);
+            flash($ok ? 'Cobrança atualizada. Gere o Pix/boleto de novo, se usar.' : 'Só dá para alterar cobrança em aberto.', $ok ? 'ok' : 'erro');
+        }
+        $this->voltar($cob['competencia']);   // o mês de referência não muda
+    }
+
+    public function avulsa(): void
+    {
+        $this->exigir();
+        csrf_check();
+        $contrato = (int) ($_POST['contrato'] ?? 0);
+        $abertos = array_column(array_filter(FinContrato::listar(), fn ($c) => !$c['fim']), 'id');
+        $desc = input_str('descricao', 120);
+        $valor = $this->decimal('valor');
+        $venc = $this->data('vencimento');
+        if (!in_array($contrato, array_map('intval', $abertos), true) || $desc === '' || $valor === null
+            || (float) $valor <= 0 || $venc === null || $venc < date('Y-m-d')) {
+            flash('Confira contrato, descrição, valor e vencimento (de hoje em diante).', 'erro');
+            $this->voltar($this->mes($_POST['mes'] ?? ''));
+        }
+        FinCobranca::avulsa($contrato, $desc, $valor, $venc);
+        flash('Cobrança avulsa criada.');
+        $this->voltar(substr($venc, 0, 7));
+    }
+
+    public function encargos(): void
+    {
+        $this->exigir();
+        $this->view('financeiro/encargos', ['config' => FinConfig::ler()]);
+    }
+
+    public function salvarEncargos(): void
+    {
+        $this->exigir();
+        csrf_check();
+        $multa = $this->decimal('multa');
+        $juros = $this->decimal('juros');
+        if ($multa === null || $juros === null || (float) $multa > 2 || (float) $juros > 1) {
+            flash('Use multa de até 2% e juros de até 1% ao mês.', 'erro');
+        } else {
+            FinConfig::salvar($multa, $juros);
+            flash('Encargos salvos.');
+        }
+        $this->redirect('financeiro/encargos');
+    }
+
+    private function decimal(string $campo): ?string
+    {
+        $v = str_replace(' ', '', input_str($campo, 15));
+        if (str_contains($v, ',')) {
+            $v = str_replace(['.', ','], ['', '.'], $v);
+        }
+        return preg_match('/^\d{1,7}(\.\d{1,2})?$/', $v) ? $v : null;
+    }
+
+    private function data(string $campo): ?string
+    {
+        $v = input_str($campo, 10);
+        $d = DateTime::createFromFormat('Y-m-d', $v);
+        return $d && $d->format('Y-m-d') === $v ? $v : null;
     }
 
     private function mes(mixed $v): string
