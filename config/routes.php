@@ -122,6 +122,7 @@ return [
     'GET /relatorios/xlsx'      => 'RelatorioController@xlsx',     // planilha Excel com todos os dados
     'GET /relatorios/csv'       => 'RelatorioController@csv',      // o mesmo em CSV
     // Financeiro (admin; só com FINANCEIRO_ATIVO=1)
+    'GET /financeiro'                    => 'FinanceiroController@inicio',
     'GET /financeiro/planos'             => 'FinanceiroController@planos',
     'POST /financeiro/planos'            => 'FinanceiroController@salvarPlano',
     'POST /financeiro/planos/{id}/ativo' => 'FinanceiroController@alternarPlano',

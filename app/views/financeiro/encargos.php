@@ -1,4 +1,4 @@
-<a class="back" href="<?= url('cadastros') ?>">‹ Cadastros</a>
+<a class="back" href="<?= url('financeiro') ?>">‹ Financeiro</a>
 <div class="head"><div>
     <h2 class="title">Multa e juros</h2>
     <p class="sub">Use o que está no contrato da escola (até 2% e 1% ao mês)</p>

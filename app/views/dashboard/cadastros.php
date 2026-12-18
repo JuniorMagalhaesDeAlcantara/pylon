@@ -33,14 +33,5 @@ $passos = [
 <?php endforeach; ?>
 <?php endif; ?>
 
-<?php if ((string) env('FINANCEIRO_ATIVO', '0') === '1'): ?>
-<div class="section-h"><span>Financeiro</span></div>
-<a class="tip" href="<?= url('financeiro/planos') ?>"><span>💰</span><span class="grow"><strong>Planos</strong><small>Valores das mensalidades</small></span><span class="chev">›</span></a>
-<a class="tip" href="<?= url('financeiro/contratos') ?>"><span>📄</span><span class="grow"><strong>Contratos</strong><small>Responsável financeiro e vencimento</small></span><span class="chev">›</span></a>
-<a class="tip" href="<?= url('financeiro/cobrancas') ?>"><span>🧾</span><span class="grow"><strong>Cobranças</strong><small>Gerar o mês e dar baixa</small></span><span class="chev">›</span></a>
-<a class="tip" href="<?= url('financeiro/relatorio') ?>"><span>📊</span><span class="grow"><strong>Inadimplência</strong><small>Previsto x recebido e lembretes</small></span><span class="chev">›</span></a>
-<a class="tip" href="<?= url('financeiro/encargos') ?>"><span>⚙️</span><span class="grow"><strong>Multa e juros</strong><small>Encargos por atraso</small></span><span class="chev">›</span></a>
-<?php endif; ?>
-
 <div class="section-h"><span>Sistema</span></div>
 <a class="tip" href="<?= url('push/diagnostico') ?>"><span>🔔</span><span class="grow"><strong>Avisos no celular</strong><small>Ver se o push está funcionando e mandar um teste</small></span><span class="chev">›</span></a>

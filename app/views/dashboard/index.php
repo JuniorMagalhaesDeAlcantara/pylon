@@ -1,6 +1,3 @@
-<?php if (($user['tipo'] ?? '') === 'responsavel' && (string) env('FINANCEIRO_ATIVO', '0') === '1'): ?>
-<a class="tip" href="<?= url('mensalidades') ?>"><span>💰</span><span class="grow"><strong>Minhas mensalidades</strong><small>Vencimentos e pagamentos</small></span><span class="chev">›</span></a>
-<?php endif; ?>
 <?php
 $rotulo = ['admin' => 'Administração', 'professor' => 'Professor(a)', 'responsavel' => 'Responsável'][$user['tipo']] ?? '';
 ?>
@@ -12,6 +9,10 @@ $rotulo = ['admin' => 'Administração', 'professor' => 'Professor(a)', 'respons
 <?php if ($user['tipo'] === 'responsavel'): ?>
     <?php if ($naoLidas): ?>
     <a class="flash flash-ok" style="display:block" href="<?= url('notificacoes') ?>"><?= (int) $naoLidas ?> aviso(s) novo(s) ›</a>
+    <?php endif; ?>
+
+    <?php if ((string) env('FINANCEIRO_ATIVO', '0') === '1'): ?>
+    <a class="tip" href="<?= url('mensalidades') ?>"><span>💰</span><span class="grow"><strong>Minhas mensalidades</strong><small>Vencimentos e pagamentos</small></span><span class="chev">›</span></a>
     <?php endif; ?>
 
     <div class="tiles">
@@ -55,6 +56,7 @@ $rotulo = ['admin' => 'Administração', 'professor' => 'Professor(a)', 'respons
         <a class="tile" href="<?= url('alunos') ?>"><span class="ico b">🧒</span>Alunos<small>Fichas e turmas</small></a>
         <a class="tile" href="<?= url('relatorios') ?>"><span class="ico d">📊</span>Relatórios<small><?= $user['tipo'] === 'admin' ? 'Frequência, saúde, ocorrências e portaria' : 'Frequência, saúde e ocorrências' ?></small></a>
         <?php if ($user['tipo'] === 'admin'): ?><a class="tile" href="<?= url('cadastros') ?>"><span class="ico d">🗂️</span>Cadastros<small>Alunos, famílias e equipe</small></a><?php endif; ?>
+        <?php if ($user['tipo'] === 'admin' && (string) env('FINANCEIRO_ATIVO', '0') === '1'): ?><a class="tile" href="<?= url('financeiro') ?>"><span class="ico c">💰</span>Financeiro<small>Cobranças e mensalidades</small></a><?php endif; ?>
     </div>
 
     <?php

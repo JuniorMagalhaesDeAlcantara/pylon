@@ -1,4 +1,4 @@
-<a class="back" href="<?= url('cadastros') ?>">‹ Cadastros</a>
+<a class="back" href="<?= url('financeiro') ?>">‹ Financeiro</a>
 <div class="head"><div><h2 class="title">Inadimplência</h2></div></div>
 
 <form class="card" method="get" action="<?= url('financeiro/relatorio') ?>">

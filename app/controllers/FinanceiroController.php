@@ -12,6 +12,14 @@ class FinanceiroController extends Controller
         }
     }
 
+    public function inicio(): void
+    {
+        $this->exigir();
+        $this->view('financeiro/index', [
+            'resumo' => FinCobranca::resumo(date('Y-m')), 'atrasos' => count(FinCobranca::inadimplentes()),
+        ]);
+    }
+
     public function planos(): void
     {
         $this->exigir();
@@ -167,7 +175,7 @@ class FinanceiroController extends Controller
         $this->voltar($this->mes($_POST['mes'] ?? ''));
     }
 
-    public function minhas(): void
+    public function minhas(int $id = 0): void
     {
         $user = Auth::requireRole('responsavel');
         if ((string) env('FINANCEIRO_ATIVO', '0') !== '1') {

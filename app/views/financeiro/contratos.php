@@ -1,4 +1,4 @@
-<a class="back" href="<?= url('cadastros') ?>">‹ Cadastros</a>
+<a class="back" href="<?= url('financeiro') ?>">‹ Financeiro</a>
 <div class="head"><div>
     <h2 class="title">Contratos</h2>
     <p class="sub">Quem paga, qual plano e quando vence</p>
